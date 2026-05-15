@@ -18,7 +18,7 @@ export default function ConfirmPage() {
       return;
     }
 
-    const supabase = createBrowserClient();
+    const supabase = createClient();
     supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).then(({ error }) => {
       if (error) {
         router.replace("/login?error=auth");

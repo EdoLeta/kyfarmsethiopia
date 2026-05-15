@@ -103,8 +103,8 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
           <h1 className="font-serif text-3xl text-[#2d3820]">Hives & Honey</h1>
           <p className="text-sm text-[#3d4a2a]/70 mt-1">{totalKg.toFixed(1)} kg total harvest</p>
         </div>
-        <div className="flex gap-2">
-          <Btn variant="soft" onClick={() => setHarvestOpen(true)}>Log harvest</Btn>
+        <div className="flex gap-2 flex-shrink-0">
+          <Btn variant="soft" onClick={() => setHarvestOpen(true)} className="!text-xs !px-3">Log harvest</Btn>
           <Btn onClick={() => { setForm(emptyHive()); setEditing("new"); }}><Plus size={18} /></Btn>
         </div>
       </div>

@@ -69,7 +69,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
     <div className="space-y-6">
       <div>
         <p className="text-xs uppercase tracking-[0.2em] text-[#3d4a2a]/60 mb-1">Today · {dateStr}</p>
-        <h1 className="font-serif text-4xl text-[#2d3820] leading-tight">
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#2d3820] leading-tight">
           Good morning at <em className="text-[#6b8c3a]">KY Farms</em>
         </h1>
       </div>
@@ -82,7 +82,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
                 <t.icon size={48} strokeWidth={1.5} />
               </div>
               <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">{t.label}</p>
-              <p className="font-serif text-4xl text-[#2d3820] mt-1">{t.value}</p>
+              <p className="font-serif text-3xl text-[#2d3820] mt-1 truncate">{t.value}</p>
               <p className="text-xs text-[#3d4a2a]/70 mt-2">{t.sub}</p>
             </Card>
           </Link>

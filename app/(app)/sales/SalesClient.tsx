@@ -124,15 +124,15 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
       <div className="grid grid-cols-3 gap-2">
         <Card className="!p-3 text-center">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">In</p>
-          <p className="font-serif text-2xl text-[#6b8c3a]">{formatCurrency(totalSales)}</p>
+          <p className="font-serif text-lg sm:text-2xl text-[#6b8c3a] truncate">{formatCurrency(totalSales)}</p>
         </Card>
         <Card className="!p-3 text-center">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Out</p>
-          <p className="font-serif text-2xl text-[#a04030]">{formatCurrency(totalExp)}</p>
+          <p className="font-serif text-lg sm:text-2xl text-[#a04030] truncate">{formatCurrency(totalExp)}</p>
         </Card>
         <Card className="!p-3 text-center">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Net</p>
-          <p className={`font-serif text-2xl ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatCurrency(net)}</p>
+          <p className={`font-serif text-lg sm:text-2xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatCurrency(net)}</p>
         </Card>
       </div>
 

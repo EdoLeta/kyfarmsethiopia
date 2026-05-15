@@ -165,11 +165,11 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
           <Field label="Purchased"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
           <Field label="Purchase cost (ETB)"><Input type="number" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          <Field label="Start wt (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
-          <Field label="Now (kg)"><Input type="number" value={form.current_weight} onChange={(e) => f("current_weight", e.target.value)} /></Field>
-          <Field label="Target (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Start weight (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
+          <Field label="Current (kg)"><Input type="number" value={form.current_weight} onChange={(e) => f("current_weight", e.target.value)} /></Field>
         </div>
+        <Field label="Target weight (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
         <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

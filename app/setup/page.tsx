@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { Leaf } from "lucide-react";
 
 export default function SetupPage() {
@@ -10,29 +9,18 @@ export default function SetupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  const supabase = createClient();
-
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setError("Not signed in."); setLoading(false); return; }
-
-    const { data: farm, error: farmErr } = await supabase
-      .from("farms")
-      .insert({ name: farmName })
-      .select()
-      .single();
-
-    if (farmErr || !farm) { setError(farmErr?.message ?? "Failed to create farm."); setLoading(false); return; }
-
-    const { error: memberErr } = await supabase
-      .from("farm_members")
-      .insert({ farm_id: farm.id, user_id: user.id, role: "owner" });
-
-    if (memberErr) { setError(memberErr.message); setLoading(false); return; }
+    const res = await fetch("/api/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ farmName }),
+    });
+    const json = await res.json();
+    if (!res.ok) { setError(json.error ?? "Failed to create farm."); setLoading(false); return; }
 
     router.replace("/");
   }

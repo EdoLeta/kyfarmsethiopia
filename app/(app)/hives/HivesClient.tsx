@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Field, Input, Modal, Select, Textarea } from "@/components/ui";
+import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, MapPin, Check, Trash2 } from "lucide-react";
 
@@ -15,6 +16,7 @@ type Hive = {
   last_inspection: string | null;
   health: string;
   notes: string | null;
+  photo_url: string | null;
 };
 
 type Harvest = {
@@ -27,7 +29,7 @@ type Harvest = {
   batch_code: string | null;
 };
 
-const emptyHive = () => ({ name: "", location: "", queen_age: "", last_inspection: today(), health: "Good", notes: "" });
+const emptyHive = () => ({ name: "", location: "", queen_age: "", last_inspection: today(), health: "Good", notes: "", photo_url: null as string | null });
 const emptyHarvest = (hives: Hive[]) => ({ hive_id: hives[0]?.id ?? "", hive_name: hives[0]?.name ?? "", date: today(), kg: "", jars: "", batch_code: "" });
 
 export function HivesClient({ farmId, hives: initial, harvests: initialHarvests }: { farmId: string; hives: Hive[]; harvests: Harvest[] }) {
@@ -35,13 +37,13 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
   const [harvests, setHarvests] = useState(initialHarvests);
   const [editing, setEditing] = useState<string | null>(null);
   const [harvestOpen, setHarvestOpen] = useState(false);
-  const [form, setForm] = useState(emptyHive());
+  const [form, setForm] = useState<ReturnType<typeof emptyHive>>(emptyHive());
   const [harvestForm, setHarvestForm] = useState<{ hive_id: string; hive_name: string; date: string; kg: string; jars: string; batch_code: string }>(emptyHarvest(initial));
   const [saving, setSaving] = useState(false);
   const supabase = createClient();
   const router = useRouter();
 
-  const f = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
   const hf = (k: string, v: string) => setHarvestForm((p) => ({ ...p, [k]: v }));
   const close = () => setEditing(null);
 
@@ -107,19 +109,24 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
           const since = h.last_inspection ? daysBetween(h.last_inspection, today()) : null;
           const overdue = since !== null && since > 14;
           return (
-            <Card key={h.id} onClick={() => { setForm({ name: h.name, location: h.location ?? "", queen_age: h.queen_age ?? "", last_inspection: h.last_inspection ?? today(), health: h.health, notes: h.notes ?? "" }); setEditing(h.id); }}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <h3 className="font-serif text-xl text-[#2d3820]">{h.name}</h3>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
-                    {h.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {h.location}</span>}
-                    {h.queen_age && <span>Queen: {h.queen_age}</span>}
-                    <span>Health: {h.health}</span>
+            <Card key={h.id} onClick={() => { setForm({ name: h.name, location: h.location ?? "", queen_age: h.queen_age ?? "", last_inspection: h.last_inspection ?? today(), health: h.health, notes: h.notes ?? "", photo_url: h.photo_url }); setEditing(h.id); }}>
+              <div className="flex items-start gap-3">
+                {h.photo_url && (
+                  <img src={h.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                )}
+                <div className="flex-1 flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <h3 className="font-serif text-xl text-[#2d3820]">{h.name}</h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                      {h.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {h.location}</span>}
+                      {h.queen_age && <span>Queen: {h.queen_age}</span>}
+                      <span>Health: {h.health}</span>
+                    </div>
+                    {h.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{h.notes}&rdquo;</p>}
                   </div>
-                  {h.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{h.notes}&rdquo;</p>}
-                </div>
-                <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${overdue ? "bg-[#a04030] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                  {since !== null ? `Last: ${since}d ago` : "Not inspected"}
+                  <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${overdue ? "bg-[#a04030] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                    {since !== null ? `Last: ${since}d ago` : "Not inspected"}
+                  </div>
                 </div>
               </div>
             </Card>
@@ -144,6 +151,9 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
       )}
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? "New hive" : "Edit hive"}>
+        <Field label="Photo">
+          <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
+        </Field>
         <Field label="Hive name"><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
         <Field label="Location"><Input value={form.location} onChange={(e) => f("location", e.target.value)} /></Field>
         <div className="grid grid-cols-2 gap-3">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Empty, Field, Input, Modal, Textarea } from "@/components/ui";
+import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2 } from "lucide-react";
 
@@ -15,26 +16,16 @@ type Seedling = {
   ready: string | null;
   location: string | null;
   notes: string | null;
+  photo_url: string | null;
 };
 
 type Form = Omit<Seedling, "id">;
 
 const emptyForm = (): Form => ({
-  variety: "",
-  qty: 0,
-  sown: today(),
-  ready: "",
-  location: "",
-  notes: "",
+  variety: "", qty: 0, sown: today(), ready: "", location: "", notes: "", photo_url: null,
 });
 
-export function SeedlingsClient({
-  farmId,
-  seedlings: initial,
-}: {
-  farmId: string;
-  seedlings: Seedling[];
-}) {
+export function SeedlingsClient({ farmId, seedlings: initial }: { farmId: string; seedlings: Seedling[] }) {
   const [seedlings, setSeedlings] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(emptyForm());
@@ -43,10 +34,12 @@ export function SeedlingsClient({
   const router = useRouter();
 
   const openNew = () => { setForm(emptyForm()); setEditing("new"); };
-  const openEdit = (s: Seedling) => { setForm({ variety: s.variety, qty: s.qty, sown: s.sown, ready: s.ready, location: s.location, notes: s.notes }); setEditing(s.id); };
+  const openEdit = (s: Seedling) => {
+    setForm({ variety: s.variety, qty: s.qty, sown: s.sown, ready: s.ready, location: s.location, notes: s.notes, photo_url: s.photo_url });
+    setEditing(s.id);
+  };
   const close = () => setEditing(null);
-
-  const f = (k: keyof Form, v: string | number) => setForm((p) => ({ ...p, [k]: v }));
+  const f = (k: keyof Form, v: string | number | null) => setForm((p) => ({ ...p, [k]: v }));
 
   async function save() {
     if (!form.variety || !form.qty) return;
@@ -90,18 +83,23 @@ export function SeedlingsClient({
           const isReady = days !== null && days <= 7;
           return (
             <Card key={s.id} onClick={() => openEdit(s)}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
-                    <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} plants</span>
-                    {s.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {s.location}</span>}
-                    {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> sown {fmtDate(s.sown)}</span>}
+              <div className="flex items-start gap-3">
+                {s.photo_url && (
+                  <img src={s.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                )}
+                <div className="flex-1 min-w-0 flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                      <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} plants</span>
+                      {s.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {s.location}</span>}
+                      {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> sown {fmtDate(s.sown)}</span>}
+                    </div>
+                    {s.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{s.notes}&rdquo;</p>}
                   </div>
-                  {s.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{s.notes}&rdquo;</p>}
-                </div>
-                <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                  {status}
+                  <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                    {status}
+                  </div>
                 </div>
               </div>
             </Card>
@@ -110,6 +108,9 @@ export function SeedlingsClient({
       </div>
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? "New seedling batch" : "Edit batch"}>
+        <Field label="Photo">
+          <PhotoUpload farmId={farmId} entity="seedlings" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
+        </Field>
         <Field label="Plant variety">
           <Input value={form.variety} onChange={(e) => f("variety", e.target.value)} placeholder="e.g. Roma Tomato" />
         </Field>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Field, Input, Modal, Textarea } from "@/components/ui";
+import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween } from "@/lib/dates";
 import { Plus, Weight, TrendingUp, Check, Trash2 } from "lucide-react";
 
@@ -17,6 +18,7 @@ type Animal = {
   current_weight: number | null;
   target_weight: number | null;
   notes: string | null;
+  photo_url: string | null;
 };
 
 type WeightLog = {
@@ -26,20 +28,20 @@ type WeightLog = {
   weight: number;
 };
 
-const emptyAnimal = () => ({ tag: "", breed: "", purchased: today(), purchase_weight: "", purchase_cost: "", current_weight: "", target_weight: "", notes: "" });
+const emptyAnimal = () => ({ tag: "", breed: "", purchased: today(), purchase_weight: "", purchase_cost: "", current_weight: "", target_weight: "", notes: "", photo_url: null as string | null });
 
 export function LivestockClient({ farmId, livestock: initial, weightLogs: initialLogs }: { farmId: string; livestock: Animal[]; weightLogs: WeightLog[] }) {
   const [livestock, setLivestock] = useState(initial);
   const [weightLogs, setWeightLogs] = useState(initialLogs);
   const [editing, setEditing] = useState<string | null>(null);
   const [weightAnimal, setWeightAnimal] = useState<Animal | null>(null);
-  const [form, setForm] = useState<Record<string, string>>(emptyAnimal());
+  const [form, setForm] = useState<ReturnType<typeof emptyAnimal>>(emptyAnimal());
   const [weightForm, setWeightForm] = useState({ date: today(), weight: "" });
   const [saving, setSaving] = useState(false);
   const supabase = createClient();
   const router = useRouter();
 
-  const f = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
   const close = () => setEditing(null);
 
   function openEdit(a: Animal) {
@@ -47,7 +49,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       tag: a.tag, breed: a.breed ?? "", purchased: a.purchased ?? today(),
       purchase_weight: String(a.purchase_weight ?? ""), purchase_cost: String(a.purchase_cost ?? ""),
       current_weight: String(a.current_weight ?? ""), target_weight: String(a.target_weight ?? ""),
-      notes: a.notes ?? "",
+      notes: a.notes ?? "", photo_url: a.photo_url,
     });
     setEditing(a.id);
   }
@@ -62,6 +64,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       current_weight: form.current_weight ? Number(form.current_weight) : null,
       target_weight: form.target_weight ? Number(form.target_weight) : null,
       notes: form.notes || null,
+      photo_url: form.photo_url,
     };
     if (editing === "new") {
       const { data } = await supabase.from("livestock").insert({ ...payload, farm_id: farmId }).select().single();
@@ -91,7 +94,6 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       weight: Number(weightForm.weight),
     }).select().single();
     if (data) setWeightLogs((p) => [...p, data]);
-    // also update current_weight on the animal
     await supabase.from("livestock").update({ current_weight: Number(weightForm.weight) }).eq("id", weightAnimal.id);
     setLivestock((p) => p.map((a) => a.id === weightAnimal.id ? { ...a, current_weight: Number(weightForm.weight) } : a));
     setWeightForm({ date: today(), weight: "" });
@@ -115,19 +117,24 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
           const progress = a.target_weight ? Math.min(100, ((a.current_weight ?? 0) / a.target_weight) * 100) : 0;
           return (
             <Card key={a.id}>
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div onClick={() => openEdit(a)} className="flex-1 cursor-pointer">
-                  <h3 className="font-serif text-xl text-[#2d3820]">
-                    {a.tag} <span className="font-sans text-sm text-[#3d4a2a]/60 font-normal">· {a.breed}</span>
-                  </h3>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
-                    <span className="inline-flex items-center gap-1"><Weight size={13} /> {a.current_weight ?? "—"} kg → {a.target_weight ?? "—"} kg</span>
-                    <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} kg/day avg</span>
+              <div className="flex items-start gap-3 mb-3">
+                {a.photo_url && (
+                  <img src={a.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                )}
+                <div className="flex-1 flex items-start justify-between gap-3">
+                  <div onClick={() => openEdit(a)} className="flex-1 cursor-pointer">
+                    <h3 className="font-serif text-xl text-[#2d3820]">
+                      {a.tag} <span className="font-sans text-sm text-[#3d4a2a]/60 font-normal">· {a.breed}</span>
+                    </h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                      <span className="inline-flex items-center gap-1"><Weight size={13} /> {a.current_weight ?? "—"} kg → {a.target_weight ?? "—"} kg</span>
+                      <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} kg/day avg</span>
+                    </div>
                   </div>
+                  <Btn variant="soft" onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
+                    <Weight size={16} />
+                  </Btn>
                 </div>
-                <Btn variant="soft" onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
-                  <Weight size={16} />
-                </Btn>
               </div>
               <div className="h-2 bg-[#e8dfc8] rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-[#6b8c3a] to-[#a0b860] rounded-full transition-all" style={{ width: `${progress}%` }} />
@@ -142,6 +149,9 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       </div>
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? "New animal" : "Edit animal"}>
+        <Field label="Photo">
+          <PhotoUpload farmId={farmId} entity="livestock" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
+        </Field>
         <Field label="Tag ID"><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="C-106" /></Field>
         <Field label="Breed / type"><Input value={form.breed} onChange={(e) => f("breed", e.target.value)} placeholder="Angus steer" /></Field>
         <div className="grid grid-cols-2 gap-3">

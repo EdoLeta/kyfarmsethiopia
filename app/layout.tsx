@@ -4,12 +4,20 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "KY Farms",
   description: "Farm management for KY Farms",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "KY Farms",
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: "cover",
+  themeColor: "#3d4a2a",
 };
 
 export default function RootLayout({

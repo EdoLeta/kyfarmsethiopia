@@ -40,21 +40,26 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
   const [form, setForm] = useState<ReturnType<typeof emptyHive>>(emptyHive());
   const [harvestForm, setHarvestForm] = useState<{ hive_id: string; hive_name: string; date: string; kg: string; jars: string; batch_code: string }>(emptyHarvest(initial));
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
 
   const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
   const hf = (k: string, v: string) => setHarvestForm((p) => ({ ...p, [k]: v }));
-  const close = () => setEditing(null);
+  const close = () => { setEditing(null); setErrors({}); };
 
   async function saveHive() {
-    if (!form.name) return;
+    const errs: Record<string, string> = {};
+    if (!form.name) errs.name = "Hive name is required";
+    if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
-      const { data } = await supabase.from("hives").insert({ ...form, farm_id: farmId }).select().single();
+      const { data, error } = await supabase.from("hives").insert({ ...form, farm_id: farmId }).select().single();
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
       if (data) setHives((p) => [...p, data]);
     } else {
-      const { data } = await supabase.from("hives").update(form).eq("id", editing!).select().single();
+      const { data, error } = await supabase.from("hives").update(form).eq("id", editing!).select().single();
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
       if (data) setHives((p) => p.map((h) => h.id === editing ? data : h));
     }
     setSaving(false);
@@ -154,7 +159,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Hive name"><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
+        <Field label="Hive name" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
         <Field label="Location"><Input value={form.location} onChange={(e) => f("location", e.target.value)} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Queen year"><Input value={form.queen_age} onChange={(e) => f("queen_age", e.target.value)} placeholder="2025" /></Field>
@@ -166,7 +171,8 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
           </Select>
         </Field>
         <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
-        <div className="flex gap-2 mt-6">
+        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        <div className="flex gap-2 mt-2">
           <Btn onClick={saveHive} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeHive(editing!)}><Trash2 size={18} /></Btn>}
         </div>

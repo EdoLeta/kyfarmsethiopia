@@ -30,26 +30,33 @@ export function SeedlingsClient({ farmId, seedlings: initial }: { farmId: string
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(emptyForm());
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
 
-  const openNew = () => { setForm(emptyForm()); setEditing("new"); };
+  const openNew = () => { setForm(emptyForm()); setErrors({}); setEditing("new"); };
   const openEdit = (s: Seedling) => {
     setForm({ variety: s.variety, qty: s.qty, sown: s.sown, ready: s.ready, location: s.location, notes: s.notes, photo_url: s.photo_url });
+    setErrors({});
     setEditing(s.id);
   };
-  const close = () => setEditing(null);
+  const close = () => { setEditing(null); setErrors({}); };
   const f = (k: keyof Form, v: string | number | null) => setForm((p) => ({ ...p, [k]: v }));
 
   async function save() {
-    if (!form.variety || !form.qty) return;
+    const errs: Record<string, string> = {};
+    if (!form.variety) errs.variety = "Plant variety is required";
+    if (!form.qty) errs.qty = "Quantity is required";
+    if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
       const { data, error } = await supabase.from("seedlings").insert({ ...form, farm_id: farmId }).select().single();
-      if (!error && data) setSeedlings((p) => [...p, data]);
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      if (data) setSeedlings((p) => [...p, data]);
     } else {
       const { data, error } = await supabase.from("seedlings").update(form).eq("id", editing!).select().single();
-      if (!error && data) setSeedlings((p) => p.map((s) => s.id === editing ? data : s));
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      if (data) setSeedlings((p) => p.map((s) => s.id === editing ? data : s));
     }
     setSaving(false);
     close();
@@ -111,10 +118,10 @@ export function SeedlingsClient({ farmId, seedlings: initial }: { farmId: string
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="seedlings" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Plant variety">
+        <Field label="Plant variety" required error={errors.variety}>
           <Input value={form.variety} onChange={(e) => f("variety", e.target.value)} placeholder="e.g. Roma Tomato" />
         </Field>
-        <Field label="Quantity">
+        <Field label="Quantity" required error={errors.qty}>
           <Input type="number" value={form.qty || ""} onChange={(e) => f("qty", Number(e.target.value))} placeholder="48" />
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -127,7 +134,8 @@ export function SeedlingsClient({ farmId, seedlings: initial }: { farmId: string
         <Field label="Notes">
           <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder="Anything to remember..." />
         </Field>
-        <div className="flex gap-2 mt-6">
+        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        <div className="flex gap-2 mt-2">
           <Btn onClick={save} disabled={saving} className="flex-1 justify-center">
             <Check size={18} /> {saving ? "Saving…" : "Save"}
           </Btn>

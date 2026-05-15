@@ -38,11 +38,14 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
   const [form, setForm] = useState<ReturnType<typeof emptyAnimal>>(emptyAnimal());
   const [weightForm, setWeightForm] = useState({ date: today(), weight: "" });
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
 
   const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
-  const close = () => setEditing(null);
+  const close = () => { setEditing(null); setErrors({}); };
+
+  function openNew() { setForm(emptyAnimal()); setErrors({}); setEditing("new"); }
 
   function openEdit(a: Animal) {
     setForm({
@@ -55,7 +58,9 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
   }
 
   async function saveAnimal() {
-    if (!form.tag) return;
+    const errs: Record<string, string> = {};
+    if (!form.tag) errs.tag = "Tag ID is required";
+    if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
       tag: form.tag, breed: form.breed || null, purchased: form.purchased || null,
@@ -67,10 +72,12 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       photo_url: form.photo_url,
     };
     if (editing === "new") {
-      const { data } = await supabase.from("livestock").insert({ ...payload, farm_id: farmId }).select().single();
+      const { data, error } = await supabase.from("livestock").insert({ ...payload, farm_id: farmId }).select().single();
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
       if (data) setLivestock((p) => [...p, data]);
     } else {
-      const { data } = await supabase.from("livestock").update(payload).eq("id", editing!).select().single();
+      const { data, error } = await supabase.from("livestock").update(payload).eq("id", editing!).select().single();
+      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
       if (data) setLivestock((p) => p.map((a) => a.id === editing ? data : a));
     }
     setSaving(false);
@@ -106,7 +113,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-[#2d3820]">Livestock</h1>
-        <Btn onClick={() => { setForm(emptyAnimal()); setEditing("new"); }}><Plus size={18} /> Add</Btn>
+        <Btn onClick={openNew}><Plus size={18} /> Add</Btn>
       </div>
 
       <div className="space-y-3">
@@ -152,7 +159,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="livestock" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Tag ID"><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="C-106" /></Field>
+        <Field label="Tag ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="C-106" /></Field>
         <Field label="Breed / type"><Input value={form.breed} onChange={(e) => f("breed", e.target.value)} placeholder="Angus steer" /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Purchased"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
@@ -164,7 +171,8 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
           <Field label="Target (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
         </div>
         <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
-        <div className="flex gap-2 mt-6">
+        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        <div className="flex gap-2 mt-2">
           <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeAnimal(editing!)}><Trash2 size={18} /></Btn>}
         </div>

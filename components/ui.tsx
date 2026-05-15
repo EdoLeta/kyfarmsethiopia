@@ -30,13 +30,15 @@ export function Btn({ children, variant = "primary", className = "", ...props }:
 
 // ─── Form fields ─────────────────────────────────────────────────────────────
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, required, error, children }: { label: string; required?: boolean; error?: string; children: ReactNode }) {
   return (
     <label className="block mb-4">
       <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
         {label}
+        {required && <span className="text-[#a04030] ml-1">*</span>}
       </span>
       {children}
+      {error && <p className="text-xs text-[#a04030] mt-1.5">{error}</p>}
     </label>
   );
 }

@@ -14,17 +14,14 @@ export async function GET() {
     { auth: { autoRefreshToken: false, persistSession: false } }
   );
 
-  const { data, error } = await supabase.auth.admin.generateLink({
-    type: "magiclink",
-    email: "edokinfel@gmail.com",
-    options: {
-      redirectTo: "https://ky-farms.vercel.app/auth/confirm",
-    },
-  });
+  const { error } = await supabase.auth.admin.updateUserById(
+    "63ae3ed8-2fa2-47e0-b422-294b6fa5e89c",
+    { password: "KYFarms2024!" }
+  );
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.redirect(data.properties.action_link);
+  return NextResponse.json({ ok: true, message: "Password set to: KYFarms2024!" });
 }

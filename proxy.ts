@@ -27,7 +27,8 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const isAuthPage = request.nextUrl.pathname.startsWith("/login");
+  const isAuthPage = request.nextUrl.pathname.startsWith("/login") ||
+    request.nextUrl.pathname.startsWith("/auth/");
   const isAdminRoute = request.nextUrl.pathname.startsWith("/api/admin");
 
   if (!user && !isAuthPage && !isAdminRoute) {

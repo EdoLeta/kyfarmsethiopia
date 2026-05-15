@@ -18,7 +18,7 @@ export async function GET() {
     type: "magiclink",
     email: "edokinfel@gmail.com",
     options: {
-      redirectTo: "https://ky-farms.vercel.app/auth/callback",
+      redirectTo: "https://ky-farms.vercel.app/auth/confirm",
     },
   });
 

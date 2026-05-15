@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Camera, X } from "lucide-react";
+import { Camera, X, AlertCircle } from "lucide-react";
 
 interface Props {
   farmId: string;
@@ -13,43 +13,73 @@ interface Props {
 
 export function PhotoUpload({ farmId, entity, value, onChange }: Props) {
   const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const supabase = createClient();
+
+  const displayUrl = value ?? preview;
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    setUploadError(null);
+
+    // Show local preview immediately
+    const localUrl = URL.createObjectURL(file);
+    setPreview(localUrl);
     setUploading(true);
+
     const ext = file.name.split(".").pop() ?? "jpg";
-    const path = `${farmId}/${entity}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("farm-photos").upload(path, file, { upsert: true });
-    if (!error) {
-      const { data } = supabase.storage.from("farm-photos").getPublicUrl(path);
-      onChange(data.publicUrl);
+    const path = `${farmId}/${entity}/${Date.now()}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from("farm-photos")
+      .upload(path, file, { upsert: true });
+
+    if (error) {
+      setUploadError(`Upload failed: ${error.message}`);
+      setPreview(null);
+      setUploading(false);
+      e.target.value = "";
+      return;
     }
+
+    const { data } = supabase.storage.from("farm-photos").getPublicUrl(path);
+    onChange(data.publicUrl);
+    setPreview(null);
     setUploading(false);
     e.target.value = "";
   }
 
   async function remove() {
-    if (!value) return;
+    if (!value) { setPreview(null); return; }
     const path = value.split("/farm-photos/")[1];
     if (path) await supabase.storage.from("farm-photos").remove([path]);
     onChange(null);
+    setPreview(null);
   }
 
   return (
     <div>
-      {value ? (
+      {displayUrl ? (
         <div className="relative rounded-xl overflow-hidden">
-          <img src={value} alt="" className="w-full h-48 object-cover" />
-          <button
-            type="button"
-            onClick={remove}
-            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center text-white"
-          >
-            <X size={16} />
-          </button>
+          <img src={displayUrl} alt="" className="w-full h-48 object-cover" />
+          {uploading && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <span className="text-white text-sm font-medium">Uploading…</span>
+            </div>
+          )}
+          {!uploading && (
+            <button
+              type="button"
+              onClick={remove}
+              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center text-white"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       ) : (
         <button
@@ -58,15 +88,14 @@ export function PhotoUpload({ farmId, entity, value, onChange }: Props) {
           disabled={uploading}
           className="w-full h-32 rounded-xl border-2 border-dashed border-[#3d4a2a]/25 flex flex-col items-center justify-center gap-2 text-[#3d4a2a]/50 hover:border-[#3d4a2a]/50 hover:text-[#3d4a2a]/70 transition-colors disabled:opacity-50"
         >
-          {uploading ? (
-            <span className="text-sm">Uploading…</span>
-          ) : (
-            <>
-              <Camera size={24} />
-              <span className="text-sm">Add photo</span>
-            </>
-          )}
+          <Camera size={24} />
+          <span className="text-sm">Add photo</span>
         </button>
+      )}
+      {uploadError && (
+        <p className="flex items-center gap-1.5 text-xs text-[#a04030] mt-2">
+          <AlertCircle size={13} /> {uploadError}
+        </p>
       )}
       <input
         ref={inputRef}

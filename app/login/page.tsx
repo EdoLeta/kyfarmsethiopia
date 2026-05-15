@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Leaf } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const router = useRouter();
   const supabase = createClient();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -17,19 +19,25 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      setError(error.message);
+    if (mode === "signin") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      } else {
+        router.push("/");
+        router.refresh();
+      }
     } else {
-      setSent(true);
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      } else {
+        router.push("/");
+        router.refresh();
+      }
     }
-    setLoading(false);
   }
 
   return (
@@ -45,47 +53,63 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {sent ? (
-          <div className="bg-[#faf6ea] rounded-2xl p-8 border border-[#3d4a2a]/10 text-center">
-            <p className="font-serif text-2xl text-[#2d3820] mb-3">Check your email</p>
-            <p className="text-sm text-[#3d4a2a]/70">
-              We sent a sign-in link to <strong>{email}</strong>. Tap it to open the app.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="bg-[#faf6ea] rounded-2xl p-8 border border-[#3d4a2a]/10">
-            <h1 className="font-serif text-2xl text-[#2d3820] mb-2">Sign in</h1>
-            <p className="text-sm text-[#3d4a2a]/70 mb-6">
-              Enter your email and we&apos;ll send you a sign-in link — no password needed.
-            </p>
+        <form onSubmit={handleSubmit} className="bg-[#faf6ea] rounded-2xl p-8 border border-[#3d4a2a]/10">
+          <h1 className="font-serif text-2xl text-[#2d3820] mb-6">
+            {mode === "signin" ? "Sign in" : "Create account"}
+          </h1>
 
-            <label className="block mb-5">
-              <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
-                Email address
-              </span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:border-[#3d4a2a] focus:outline-none text-[#2d3820] placeholder-[#3d4a2a]/40"
-              />
-            </label>
+          <label className="block mb-4">
+            <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
+              Email
+            </span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:border-[#3d4a2a] focus:outline-none text-[#2d3820] placeholder-[#3d4a2a]/40"
+            />
+          </label>
 
-            {error && (
-              <p className="text-sm text-[#a04030] mb-4">{error}</p>
-            )}
+          <label className="block mb-5">
+            <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
+              Password
+            </span>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:border-[#3d4a2a] focus:outline-none text-[#2d3820] placeholder-[#3d4a2a]/40"
+            />
+          </label>
 
+          {error && (
+            <p className="text-sm text-[#a04030] mb-4">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full px-5 py-3 rounded-full bg-[#3d4a2a] text-[#f5efe0] font-medium text-sm tracking-wide hover:bg-[#2d3820] active:scale-95 transition-all disabled:opacity-50"
+          >
+            {loading ? "…" : mode === "signin" ? "Sign in" : "Create account"}
+          </button>
+
+          <p className="text-center text-sm text-[#3d4a2a]/60 mt-5">
+            {mode === "signin" ? "New to KY Farms? " : "Already have an account? "}
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full px-5 py-3 rounded-full bg-[#3d4a2a] text-[#f5efe0] font-medium text-sm tracking-wide hover:bg-[#2d3820] active:scale-95 transition-all disabled:opacity-50"
+              type="button"
+              onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); }}
+              className="text-[#3d4a2a] font-medium underline underline-offset-2"
             >
-              {loading ? "Sending…" : "Send sign-in link"}
+              {mode === "signin" ? "Create account" : "Sign in"}
             </button>
-          </form>
-        )}
+          </p>
+        </form>
       </div>
     </div>
   );

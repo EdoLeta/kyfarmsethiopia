@@ -1,26 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* KY Farms palette */
+  --color-cream: #f5efe0;
+  --color-cream-light: #faf6ea;
+  --color-cream-dark: #e8dfc8;
+  --color-cream-darker: #dcd0b3;
+  --color-forest: #3d4a2a;
+  --color-forest-deep: #2d3820;
+  --color-olive: #6b8c3a;
+  --color-amber: #c9952b;
+  --color-clay: #a04030;
+
+  /* Fonts */
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #f5efe0;
+  --foreground: #2d3820;
+}
+
+*, button, input, textarea, select {
+  font-family: var(--font-sans);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(circle at 20% 10%, #e8dfc8 0%, transparent 40%),
+    radial-gradient(circle at 80% 90%, #dcd0b3 0%, transparent 50%);
+  min-height: 100dvh;
 }

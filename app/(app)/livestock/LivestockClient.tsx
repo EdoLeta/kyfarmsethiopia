@@ -1,0 +1,170 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Btn, Card, Field, Input, Modal, Textarea } from "@/components/ui";
+import { today, daysBetween } from "@/lib/dates";
+import { Plus, Weight, TrendingUp, Check, Trash2 } from "lucide-react";
+
+type Animal = {
+  id: string;
+  tag: string;
+  breed: string | null;
+  purchased: string | null;
+  purchase_weight: number | null;
+  purchase_cost: number | null;
+  current_weight: number | null;
+  target_weight: number | null;
+  notes: string | null;
+};
+
+type WeightLog = {
+  id: string;
+  livestock_id: string;
+  date: string;
+  weight: number;
+};
+
+const emptyAnimal = () => ({ tag: "", breed: "", purchased: today(), purchase_weight: "", purchase_cost: "", current_weight: "", target_weight: "", notes: "" });
+
+export function LivestockClient({ farmId, livestock: initial, weightLogs: initialLogs }: { farmId: string; livestock: Animal[]; weightLogs: WeightLog[] }) {
+  const [livestock, setLivestock] = useState(initial);
+  const [weightLogs, setWeightLogs] = useState(initialLogs);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [weightAnimal, setWeightAnimal] = useState<Animal | null>(null);
+  const [form, setForm] = useState<Record<string, string>>(emptyAnimal());
+  const [weightForm, setWeightForm] = useState({ date: today(), weight: "" });
+  const [saving, setSaving] = useState(false);
+  const supabase = createClient();
+  const router = useRouter();
+
+  const f = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const close = () => setEditing(null);
+
+  function openEdit(a: Animal) {
+    setForm({
+      tag: a.tag, breed: a.breed ?? "", purchased: a.purchased ?? today(),
+      purchase_weight: String(a.purchase_weight ?? ""), purchase_cost: String(a.purchase_cost ?? ""),
+      current_weight: String(a.current_weight ?? ""), target_weight: String(a.target_weight ?? ""),
+      notes: a.notes ?? "",
+    });
+    setEditing(a.id);
+  }
+
+  async function saveAnimal() {
+    if (!form.tag) return;
+    setSaving(true);
+    const payload = {
+      tag: form.tag, breed: form.breed || null, purchased: form.purchased || null,
+      purchase_weight: form.purchase_weight ? Number(form.purchase_weight) : null,
+      purchase_cost: form.purchase_cost ? Number(form.purchase_cost) : null,
+      current_weight: form.current_weight ? Number(form.current_weight) : null,
+      target_weight: form.target_weight ? Number(form.target_weight) : null,
+      notes: form.notes || null,
+    };
+    if (editing === "new") {
+      const { data } = await supabase.from("livestock").insert({ ...payload, farm_id: farmId }).select().single();
+      if (data) setLivestock((p) => [...p, data]);
+    } else {
+      const { data } = await supabase.from("livestock").update(payload).eq("id", editing!).select().single();
+      if (data) setLivestock((p) => p.map((a) => a.id === editing ? data : a));
+    }
+    setSaving(false);
+    close();
+    router.refresh();
+  }
+
+  async function removeAnimal(id: string) {
+    await supabase.from("livestock").delete().eq("id", id);
+    setLivestock((p) => p.filter((a) => a.id !== id));
+    close();
+  }
+
+  async function saveWeight() {
+    if (!weightForm.weight || !weightAnimal) return;
+    setSaving(true);
+    const { data } = await supabase.from("weight_logs").insert({
+      livestock_id: weightAnimal.id,
+      farm_id: farmId,
+      date: weightForm.date,
+      weight: Number(weightForm.weight),
+    }).select().single();
+    if (data) setWeightLogs((p) => [...p, data]);
+    // also update current_weight on the animal
+    await supabase.from("livestock").update({ current_weight: Number(weightForm.weight) }).eq("id", weightAnimal.id);
+    setLivestock((p) => p.map((a) => a.id === weightAnimal.id ? { ...a, current_weight: Number(weightForm.weight) } : a));
+    setWeightForm({ date: today(), weight: "" });
+    setWeightAnimal(null);
+    setSaving(false);
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="font-serif text-3xl text-[#2d3820]">Livestock</h1>
+        <Btn onClick={() => { setForm(emptyAnimal()); setEditing("new"); }}><Plus size={18} /> Add</Btn>
+      </div>
+
+      <div className="space-y-3">
+        {livestock.map((a) => {
+          const gain = (a.current_weight ?? 0) - (a.purchase_weight ?? 0);
+          const days = a.purchased ? (daysBetween(a.purchased, today()) || 1) : 1;
+          const adg = (gain / days).toFixed(2);
+          const progress = a.target_weight ? Math.min(100, ((a.current_weight ?? 0) / a.target_weight) * 100) : 0;
+          return (
+            <Card key={a.id}>
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div onClick={() => openEdit(a)} className="flex-1 cursor-pointer">
+                  <h3 className="font-serif text-xl text-[#2d3820]">
+                    {a.tag} <span className="font-sans text-sm text-[#3d4a2a]/60 font-normal">· {a.breed}</span>
+                  </h3>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                    <span className="inline-flex items-center gap-1"><Weight size={13} /> {a.current_weight ?? "—"} kg → {a.target_weight ?? "—"} kg</span>
+                    <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} kg/day avg</span>
+                  </div>
+                </div>
+                <Btn variant="soft" onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
+                  <Weight size={16} />
+                </Btn>
+              </div>
+              <div className="h-2 bg-[#e8dfc8] rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#6b8c3a] to-[#a0b860] rounded-full transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <div className="flex justify-between text-xs text-[#3d4a2a]/60 mt-1.5">
+                <span>{progress.toFixed(0)}% to target</span>
+                <span>+{gain.toFixed(1)} kg in {days}d</span>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Modal open={!!editing} onClose={close} title={editing === "new" ? "New animal" : "Edit animal"}>
+        <Field label="Tag ID"><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="C-106" /></Field>
+        <Field label="Breed / type"><Input value={form.breed} onChange={(e) => f("breed", e.target.value)} placeholder="Angus steer" /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Purchased"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
+          <Field label="Purchase cost (ETB)"><Input type="number" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label="Start wt (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
+          <Field label="Now (kg)"><Input type="number" value={form.current_weight} onChange={(e) => f("current_weight", e.target.value)} /></Field>
+          <Field label="Target (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
+        </div>
+        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
+        <div className="flex gap-2 mt-6">
+          <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+          {editing !== "new" && <Btn variant="danger" onClick={() => removeAnimal(editing!)}><Trash2 size={18} /></Btn>}
+        </div>
+      </Modal>
+
+      <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={`Log weight — ${weightAnimal?.tag}`}>
+        <Field label="Date"><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
+        <Field label="Weight (kg)"><Input type="number" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
+        <Btn onClick={saveWeight} disabled={saving} className="w-full justify-center mt-2"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+      </Modal>
+    </div>
+  );
+}

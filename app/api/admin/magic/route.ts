@@ -17,6 +17,9 @@ export async function GET() {
   const { data, error } = await supabase.auth.admin.generateLink({
     type: "magiclink",
     email: "edokinfel@gmail.com",
+    options: {
+      redirectTo: "https://ky-farms.vercel.app/auth/callback",
+    },
   });
 
   if (error) {

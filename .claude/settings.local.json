@@ -50,7 +50,13 @@
       "Bash(xattr -l /Users/edosaleta/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node)",
       "Bash(xattr -l /Users/edosaleta/ky-farms/node_modules/@next/swc-darwin-arm64/next-swc.darwin-arm64.node)",
       "Bash(git init *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(export PATH=\"$NODE_BIN:/usr/local/bin:/usr/bin:/bin:$PATH\")",
+      "Bash(npx vercel *)",
+      "Bash(git config *)"
     ]
   }
 }

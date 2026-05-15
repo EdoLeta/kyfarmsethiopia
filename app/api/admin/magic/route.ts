@@ -23,6 +23,6 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  // Redirect directly to the magic link
-  return NextResponse.redirect(data.properties.action_link);
+  // Return the link so we can debug
+  return NextResponse.json({ link: data.properties.action_link });
 }

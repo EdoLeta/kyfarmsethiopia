@@ -12,9 +12,10 @@ type Props = {
   harvests: { kg: number }[];
   livestock: { tag: string; current_weight: number | null; target_weight: number | null }[];
   sales: { amount_etb: number; date: string }[];
+  socialLinks: { instagram: string | null; facebook: string | null; tiktok: string | null };
 };
 
-export function DashboardClient({ seedlings, hives, harvests, livestock, sales }: Props) {
+export function DashboardClient({ seedlings, hives, harvests, livestock, sales, socialLinks }: Props) {
   const totalSeedlings = seedlings.reduce((s, x) => s + Number(x.qty || 0), 0);
   const readySoon = seedlings.filter((s) => {
     if (!s.ready) return false;
@@ -104,6 +105,31 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
                 </Card>
               </Link>
             ))}
+          </div>
+        </div>
+      )}
+      {(socialLinks.instagram || socialLinks.facebook || socialLinks.tiktok) && (
+        <div className="flex items-center gap-3 pt-2 pb-2">
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/40">Follow us</p>
+          <div className="flex gap-2">
+            {socialLinks.instagram && (
+              <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer"
+                className="w-9 h-9 rounded-full bg-[#e8dfc8] text-[#3d4a2a] hover:bg-[#dcd0b3] transition-colors flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="w-[18px] h-[18px]"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              </a>
+            )}
+            {socialLinks.facebook && (
+              <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer"
+                className="w-9 h-9 rounded-full bg-[#e8dfc8] text-[#3d4a2a] hover:bg-[#dcd0b3] transition-colors flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-[18px] h-[18px]"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </a>
+            )}
+            {socialLinks.tiktok && (
+              <a href={socialLinks.tiktok} target="_blank" rel="noopener noreferrer"
+                className="w-9 h-9 rounded-full bg-[#e8dfc8] text-[#3d4a2a] hover:bg-[#dcd0b3] transition-colors flex items-center justify-center">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-[18px] h-[18px]"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.22 8.22 0 0 0 4.81 1.54V6.78a4.85 4.85 0 0 1-1.04-.09z"/></svg>
+              </a>
+            )}
           </div>
         </div>
       )}

@@ -8,32 +8,22 @@ import { Settings, Check } from "lucide-react";
 type Farm = {
   id: string;
   name: string;
-  instagram: string | null;
-  facebook: string | null;
-  tiktok: string | null;
 };
 
 export function FarmSettings({ farm }: { farm: Farm }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    instagram: farm.instagram ?? "",
-    facebook: farm.facebook ?? "",
-    tiktok: farm.tiktok ?? "",
-  });
+  const [name, setName] = useState(farm.name);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const supabase = createClient();
 
-  const f = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
-
   async function save() {
+    if (!name.trim()) return;
     setSaving(true);
-    await supabase.from("farms").update({
-      instagram: form.instagram || null,
-      facebook: form.facebook || null,
-      tiktok: form.tiktok || null,
-    }).eq("id", farm.id);
+    await supabase.from("farms").update({ name: name.trim() }).eq("id", farm.id);
     setSaving(false);
-    setOpen(false);
+    setSaved(true);
+    setTimeout(() => { setSaved(false); setOpen(false); }, 800);
   }
 
   return (
@@ -46,31 +36,36 @@ export function FarmSettings({ farm }: { farm: Farm }) {
         <Settings size={18} />
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Farm settings">
-        <p className="text-sm text-[#3d4a2a]/60 -mt-2 mb-4">Add your social media links to share with the team.</p>
-        <Field label="Instagram">
+      <Modal open={open} onClose={() => setOpen(false)} title="Settings">
+        <Field label="Farm name">
           <Input
-            value={form.instagram}
-            onChange={(e) => f("instagram", e.target.value)}
-            placeholder="https://instagram.com/kyfarms"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="KY Farms"
+            maxLength={80}
           />
         </Field>
-        <Field label="Facebook">
-          <Input
-            value={form.facebook}
-            onChange={(e) => f("facebook", e.target.value)}
-            placeholder="https://facebook.com/kyfarms"
-          />
-        </Field>
-        <Field label="TikTok">
-          <Input
-            value={form.tiktok}
-            onChange={(e) => f("tiktok", e.target.value)}
-            placeholder="https://tiktok.com/@kyfarms"
-          />
-        </Field>
-        <Btn onClick={save} disabled={saving} className="w-full justify-center mt-2">
-          <Check size={18} /> {saving ? "Saving…" : "Save"}
+
+        <div className="mb-4 space-y-2">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium">App info</p>
+          <div className="rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
+            <div className="flex justify-between items-center px-4 py-3 text-sm">
+              <span className="text-[#3d4a2a]/60">Currency</span>
+              <span className="text-[#2d3820] font-medium">ETB — Ethiopian Birr</span>
+            </div>
+            <div className="flex justify-between items-center px-4 py-3 text-sm">
+              <span className="text-[#3d4a2a]/60">Weight unit</span>
+              <span className="text-[#2d3820] font-medium">Kilograms (kg)</span>
+            </div>
+            <div className="flex justify-between items-center px-4 py-3 text-sm">
+              <span className="text-[#3d4a2a]/60">Members</span>
+              <span className="text-[#2d3820] font-medium">4 (family)</span>
+            </div>
+          </div>
+        </div>
+
+        <Btn onClick={save} disabled={saving || !name.trim()} className="w-full justify-center">
+          <Check size={18} /> {saved ? "Saved!" : saving ? "Saving…" : "Save"}
         </Btn>
       </Modal>
     </>

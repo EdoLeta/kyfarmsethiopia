@@ -10,14 +10,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: membership } = await supabase
     .from("farm_members")
-    .select("farm_id, farms(id, name, instagram, facebook, tiktok)")
+    .select("farm_id, farms(id, name)")
     .eq("user_id", user.id)
     .single();
 
   if (!membership) redirect("/setup");
 
   const farmRaw = Array.isArray(membership.farms) ? membership.farms[0] : membership.farms;
-  const farm = farmRaw as { id: string; name: string; instagram: string | null; facebook: string | null; tiktok: string | null } | null;
+  const farm = farmRaw as { id: string; name: string } | null;
 
   return (
     <div className="min-h-dvh">

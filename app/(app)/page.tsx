@@ -7,13 +7,11 @@ export default async function DashboardPage() {
 
   const { data: membership } = await supabase
     .from("farm_members")
-    .select("farm_id, farms(instagram, facebook, tiktok)")
+    .select("farm_id")
     .eq("user_id", user!.id)
     .single();
 
   const farmId = membership!.farm_id;
-  const farmRaw = Array.isArray(membership!.farms) ? membership!.farms[0] : membership!.farms;
-  const farm = farmRaw as { instagram: string | null; facebook: string | null; tiktok: string | null } | null;
 
   const [
     { data: seedlings },
@@ -36,7 +34,6 @@ export default async function DashboardPage() {
       harvests={harvests ?? []}
       livestock={livestock ?? []}
       sales={sales ?? []}
-      socialLinks={{ instagram: farm?.instagram ?? null, facebook: farm?.facebook ?? null, tiktok: farm?.tiktok ?? null }}
     />
   );
 }

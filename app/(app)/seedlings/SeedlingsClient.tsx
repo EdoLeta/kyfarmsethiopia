@@ -10,6 +10,7 @@ import { Plant, addDays } from "@/lib/plantsData";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical, Pencil, Clock } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
+import { useLanguage } from "@/lib/LanguageContext";
 
 type Seedling = {
   id: string;
@@ -59,6 +60,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const openNew = () => { setForm(emptyForm()); setErrors({}); setSelectedPlant(null); setEditing("new"); };
   const openEdit = (s: Seedling) => {
@@ -134,14 +136,14 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           <h1 className="font-serif text-3xl text-[#2d3820]">Plant Batches</h1>
           <p className="text-sm text-[#3d4a2a]/70 mt-1">For mom — track seedlings, rooted plants, ready-to-sell batches, and sold items.</p>
         </div>
-        <Btn onClick={openNew}><Plus size={18} /> Add batch</Btn>
+        <Btn onClick={openNew}><Plus size={18} /> {t.forms.addBatch}</Btn>
       </div>
 
       {seedlings.length === 0 && (
         <Empty
           icon={Leaf}
           message="No plant batches yet. Add the first batch your mom is growing, then track quantity, status, photos, and readiness for sale."
-          primaryAction={{ label: "Add batch", onClick: openNew }}
+          primaryAction={{ label: t.forms.addBatch, onClick: openNew }}
           secondaryAction={{ label: seeding ? "Loading…" : "Load sample data", onClick: loadSampleData }}
         />
       )}
@@ -313,11 +315,11 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         })()}
       </Modal>
 
-      <Modal open={!!editing} onClose={close} title={editing === "new" ? "New seedling batch" : "Edit batch"}>
+      <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newSeedlingBatch : t.forms.editSeedlingBatch}>
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="seedlings" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Plant or batch name" required error={errors.variety}>
+        <Field label={t.forms.plantVariety} required error={errors.variety}>
           <PlantCombobox
             value={form.variety}
             onPlantSelect={(plant, name) => {
@@ -334,7 +336,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             </span>
           </div>
         )}
-        <Field label="Quantity" required error={errors.qty}>
+        <Field label={t.forms.quantity} required error={errors.qty}>
           <Input type="number" min="1" step="1" value={form.qty || ""} onChange={(e) => f("qty", Number(e.target.value))} placeholder="48" />
         </Field>
         <Field label="Status">
@@ -345,7 +347,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             <option>Sold</option>
           </Select>
         </Field>
-        <Field label="Sown date">
+        <Field label={t.forms.sownDate}>
           <Input
             type="date"
             value={form.sown ?? ""}
@@ -355,14 +357,14 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             }}
           />
         </Field>
-        <Field label="Ready date"><Input type="date" value={form.ready ?? ""} onChange={(e) => f("ready", e.target.value)} /></Field>
-        <Field label="Notes">
+        <Field label={t.forms.readyDate}><Input type="date" value={form.ready ?? ""} onChange={(e) => f("ready", e.target.value)} /></Field>
+        <Field label={t.forms.notes}>
           <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder="Anything to remember..." maxLength={500} />
         </Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={save} disabled={saving} className="flex-1 justify-center">
-            <Check size={18} /> {saving ? "Saving…" : "Save"}
+            <Check size={18} /> {saving ? t.forms.saving : t.forms.save}
           </Btn>
           {editing !== "new" && (
             <Btn variant="danger" onClick={() => remove(editing!)}><Trash2 size={18} /></Btn>

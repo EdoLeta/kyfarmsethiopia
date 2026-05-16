@@ -7,6 +7,8 @@ import { Btn, Field, Input, Modal } from "@/components/ui";
 import { Settings, Check, LogOut, Download, FolderOpen, HardDrive, ChevronDown } from "lucide-react";
 import { useCurrency, type Currency } from "@/lib/CurrencyContext";
 import { getAutomationSettings, saveAutomationSettings, AUTOMATION_DEFAULTS, type AutomationSettings } from "@/lib/automationSettings";
+import { useLanguage } from "@/lib/LanguageContext";
+import type { Language } from "@/lib/i18n";
 
 type BackupRow = Record<string, unknown>;
 type BackupFile = {
@@ -45,6 +47,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
   };
   const fileRef = useRef<HTMLInputElement>(null);
   const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
+  const { language, setLanguage, t } = useLanguage();
   const supabase = createClient();
   const router = useRouter();
 
@@ -157,9 +160,9 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
         <Settings size={18} />
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Settings">
+      <Modal open={open} onClose={() => setOpen(false)} title={t.settings.settings}>
         {/* Name */}
-        <Field label="Your name">
+        <Field label={t.settings.yourName}>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -170,7 +173,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
         {/* Currency */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">Currency</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.currency}</p>
           <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full mb-2">
             {(["ETB", "USD"] as Currency[]).map((c) => (
               <button
@@ -192,9 +195,27 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
           )}
         </div>
 
+        {/* Language */}
+        <div className="mb-4">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.language}</p>
+          <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full">
+            {(["en", "am"] as Language[]).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLanguage(l)}
+                className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
+                  language === l ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"
+                }`}
+              >
+                {l === "en" ? "English" : "አማርኛ"}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Automation */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">Automation</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.automation}</p>
           <div className="rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
@@ -252,7 +273,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
             onClick={() => setAdvancedOpen((v) => !v)}
             className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 text-sm text-[#3d4a2a]/70 hover:bg-[#ede7d4] transition-colors"
           >
-            <span className="font-medium">Data &amp; Backups</span>
+            <span className="font-medium">{t.settings.dataBackups}</span>
             <ChevronDown size={15} className={`transition-transform duration-200 ${advancedOpen ? "rotate-180" : ""}`} />
           </button>
 
@@ -264,7 +285,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                 className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50 border-b border-[#3d4a2a]/10"
               >
                 <Download size={16} className="text-[#6b8c3a] flex-shrink-0" />
-                <span className="flex-1 text-left">{exporting ? "Preparing export…" : "Export Farm Data"}</span>
+                <span className="flex-1 text-left">{exporting ? "Preparing export…" : t.settings.exportFarmData}</span>
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
@@ -272,7 +293,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                 className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50"
               >
                 <FolderOpen size={16} className="text-[#6b8c3a] flex-shrink-0" />
-                <span className="flex-1 text-left">{importing ? "Restoring data…" : "Import Backup File"}</span>
+                <span className="flex-1 text-left">{importing ? "Restoring data…" : t.settings.importBackupFile}</span>
               </button>
               <div className="flex items-center gap-1.5 px-4 py-2.5 border-t border-[#3d4a2a]/10">
                 <HardDrive size={11} className="text-[#3d4a2a]/40 flex-shrink-0" />
@@ -296,14 +317,14 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
         />
 
         <Btn onClick={save} disabled={saving} className="w-full justify-center">
-          <Check size={18} /> {saved ? "Saved!" : saving ? "Saving…" : "Save"}
+          <Check size={18} /> {saved ? t.forms.saved : saving ? t.forms.saving : t.forms.save}
         </Btn>
 
         <button
           onClick={signOut}
           className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-medium text-[#a04030] hover:bg-[#a04030]/8 transition-colors"
         >
-          <LogOut size={16} /> Sign out
+          <LogOut size={16} /> {t.settings.signOut}
         </button>
       </Modal>
     </>

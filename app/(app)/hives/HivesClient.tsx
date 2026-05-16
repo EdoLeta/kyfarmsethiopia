@@ -8,6 +8,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, MapPin, Check, Trash2, Hexagon } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
+import { useLanguage } from "@/lib/LanguageContext";
 
 type Hive = {
   id: string;
@@ -46,6 +47,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
+  const { t } = useLanguage();
 
   useEffect(() => { if (autoOpen === "harvest") setHarvestOpen(true); }, []);
 
@@ -130,9 +132,9 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         </div>
         <div className="flex gap-2 flex-shrink-0">
           {hives.length > 0 && (
-            <Btn variant="soft" onClick={() => setHarvestOpen(true)} className="!text-xs !px-3">Log harvest</Btn>
+            <Btn variant="soft" onClick={() => setHarvestOpen(true)} className="!text-xs !px-3">{t.forms.logHoneyHarvest}</Btn>
           )}
-          <Btn onClick={() => { setForm(emptyHive()); setEditing("new"); }}><Plus size={18} /> Add hive</Btn>
+          <Btn onClick={() => { setForm(emptyHive()); setEditing("new"); }}><Plus size={18} /> {t.forms.newHive}</Btn>
         </div>
       </div>
 
@@ -140,7 +142,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         <Empty
           icon={Hexagon}
           message="No hives yet. Add your first hive to track inspections, condition, notes, photos, and honey harvests over time."
-          primaryAction={{ label: "Add hive", onClick: () => { setForm(emptyHive()); setEditing("new"); } }}
+          primaryAction={{ label: t.forms.newHive, onClick: () => { setForm(emptyHive()); setEditing("new"); } }}
         />
       )}
 
@@ -195,7 +197,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         </div>
       )}
 
-      <Modal open={!!editing} onClose={close} title={editing === "new" ? "New hive" : "Edit hive"}>
+      <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newHive : t.forms.editHive}>
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
@@ -206,15 +208,15 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
           </Select>
         </Field>
         <Field label="Last inspection"><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
-        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
+        <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
-          <Btn onClick={saveHive} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+          <Btn onClick={saveHive} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeHive(editing!)}><Trash2 size={18} /></Btn>}
         </div>
       </Modal>
 
-      <Modal open={harvestOpen} onClose={() => setHarvestOpen(false)} title="Log honey harvest">
+      <Modal open={harvestOpen} onClose={() => setHarvestOpen(false)} title={t.forms.logHoneyHarvest}>
         <Field label="Date"><Input type="date" value={harvestForm.date} onChange={(e) => hf("date", e.target.value)} /></Field>
         <Field label="Hive">
           <Select value={harvestForm.hive_id} onChange={(e) => hf("hive_id", e.target.value)}>
@@ -226,7 +228,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="harvests" value={harvestForm.photo_url} onChange={(url) => setHarvestForm((p) => ({ ...p, photo_url: url }))} />
         </Field>
-        <Btn onClick={saveHarvest} disabled={saving} className="w-full justify-center mt-4"><Check size={18} /> {saving ? "Saving…" : "Save harvest"}</Btn>
+        <Btn onClick={saveHarvest} disabled={saving} className="w-full justify-center mt-4"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
       </Modal>
     </div>
   );

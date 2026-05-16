@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { FarmSettings } from "@/components/FarmSettings";
 import { CurrencyProvider } from "@/lib/CurrencyContext";
+import { LanguageProvider } from "@/lib/LanguageContext";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { OfflineSync } from "@/components/OfflineSync";
 
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const firstName = userName.split(" ")[0];
 
   return (
+    <LanguageProvider>
     <CurrencyProvider>
     <div className="min-h-dvh">
       <OfflineBanner />
@@ -60,5 +62,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <BottomNav />
     </div>
     </CurrencyProvider>
+    </LanguageProvider>
   );
 }

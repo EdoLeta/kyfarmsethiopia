@@ -8,6 +8,7 @@ import { today, fmtDate } from "@/lib/dates";
 import { useCurrency } from "@/lib/CurrencyContext";
 import { Plus, Check, Trash2, DollarSign } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
+import { useLanguage } from "@/lib/LanguageContext";
 
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
 type Expense = { id: string; date: string; category: string; item_description: string | null; amount_etb: number; notes: string | null };
@@ -29,6 +30,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
   const supabase = createClient();
   const router = useRouter();
   const { formatAmount, currency } = useCurrency();
+  const { t } = useLanguage();
 
   useEffect(() => { if (autoOpen === "new") openNewSale(); }, []);
 
@@ -205,7 +207,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       </div>
 
       {/* Sale modal */}
-      <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? "Record sale" : "Edit sale"}>
+      <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? t.forms.recordSale : t.forms.editSale}>
         <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
@@ -220,13 +222,13 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
         <Field label="Notes"><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
-          <Btn onClick={saveSale} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+          <Btn onClick={saveSale} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new-sale" && <Btn variant="danger" onClick={() => removeSale(editing!)}><Trash2 size={18} /></Btn>}
         </div>
       </Modal>
 
       {/* Expense modal */}
-      <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? "Record expense" : "Edit expense"}>
+      <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? t.forms.recordExpense : t.forms.editExpense}>
         <Field label="Category">
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -238,7 +240,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
         <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
-          <Btn onClick={saveExpense} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+          <Btn onClick={saveExpense} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new-expense" && <Btn variant="danger" onClick={() => removeExpense(editing!)}><Trash2 size={18} /></Btn>}
         </div>
       </Modal>

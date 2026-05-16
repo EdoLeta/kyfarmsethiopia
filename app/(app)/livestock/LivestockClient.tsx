@@ -8,6 +8,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween } from "@/lib/dates";
 import { Plus, Weight, TrendingUp, Check, Trash2, Beef } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
+import { useLanguage } from "@/lib/LanguageContext";
 
 type Animal = {
   id: string;
@@ -43,6 +44,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
   const close = () => { setEditing(null); setErrors({}); };
@@ -121,14 +123,14 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-[#2d3820]">Livestock</h1>
-        <Btn onClick={openNew}><Plus size={18} /> Add animal</Btn>
+        <Btn onClick={openNew}><Plus size={18} /> {t.forms.newAnimal}</Btn>
       </div>
 
       {livestock.length === 0 && (
         <Empty
           icon={Beef}
           message="No livestock yet. Add each animal to track weight, health, feed, purchase cost, and sale readiness."
-          primaryAction={{ label: "Add animal", onClick: openNew }}
+          primaryAction={{ label: t.forms.newAnimal, onClick: openNew }}
         />
       )}
 
@@ -171,7 +173,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
         })}
       </div>
 
-      <Modal open={!!editing} onClose={close} title={editing === "new" ? "New animal" : "Edit animal"}>
+      <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newAnimal : t.forms.editAnimal}>
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="livestock" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
@@ -200,10 +202,10 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
             <option>Sick</option>
           </Select>
         </Field>
-        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
+        <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
-          <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+          <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeAnimal(editing!)}><Trash2 size={18} /></Btn>}
         </div>
       </Modal>
@@ -211,7 +213,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={`Log weight — ${weightAnimal?.tag}`}>
         <Field label="Date"><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
         <Field label="Weight (kg)"><Input type="number" min="1" step="0.1" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
-        <Btn onClick={saveWeight} disabled={saving} className="w-full justify-center mt-2"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
+        <Btn onClick={saveWeight} disabled={saving} className="w-full justify-center mt-2"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
       </Modal>
     </div>
   );

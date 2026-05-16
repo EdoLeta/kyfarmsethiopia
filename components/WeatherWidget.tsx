@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Droplets, Wind, Thermometer, RefreshCw } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
+import type { TranslationDict } from "@/lib/i18n";
 
 type WeatherData = {
   temp: number;
@@ -19,16 +21,16 @@ const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
 const DEFAULT_LAT = 8.75;
 const DEFAULT_LON = 38.98; // Bishoftu / Debre Zeit fallback
 
-function weatherInfo(code: number): { emoji: string; label: string } {
-  if (code === 0)          return { emoji: "☀️",  label: "Clear sky" };
-  if (code <= 2)           return { emoji: "🌤️", label: "Mostly clear" };
-  if (code === 3)          return { emoji: "☁️",  label: "Overcast" };
-  if (code <= 48)          return { emoji: "🌫️", label: "Foggy" };
-  if (code <= 55)          return { emoji: "🌦️", label: "Drizzle" };
-  if (code <= 65)          return { emoji: "🌧️", label: "Rain" };
-  if (code <= 77)          return { emoji: "🌨️", label: "Snow" };
-  if (code <= 82)          return { emoji: "🌦️", label: "Rain showers" };
-  if (code <= 99)          return { emoji: "⛈️",  label: "Thunderstorm" };
+function weatherInfo(code: number, w: TranslationDict["weather"]): { emoji: string; label: string } {
+  if (code === 0)  return { emoji: "☀️",  label: w.clearSky };
+  if (code <= 2)   return { emoji: "🌤️", label: w.mostlyClear };
+  if (code === 3)  return { emoji: "☁️",  label: w.overcast };
+  if (code <= 48)  return { emoji: "🌫️", label: w.foggy };
+  if (code <= 55)  return { emoji: "🌦️", label: w.drizzle };
+  if (code <= 65)  return { emoji: "🌧️", label: w.rain };
+  if (code <= 77)  return { emoji: "🌨️", label: w.snow };
+  if (code <= 82)  return { emoji: "🌦️", label: w.rainShowers };
+  if (code <= 99)  return { emoji: "⛈️",  label: w.thunderstorm };
   return { emoji: "🌡️", label: "—" };
 }
 
@@ -111,7 +113,8 @@ export function WeatherWidget() {
     );
   }
 
-  const { emoji, label } = weatherInfo(weather.weatherCode);
+  const { t } = useLanguage();
+  const { emoji, label } = weatherInfo(weather.weatherCode, t.weather);
   const ageMin = Math.round((Date.now() - weather.fetchedAt) / 60000);
 
   return (
@@ -136,11 +139,11 @@ export function WeatherWidget() {
       <div className="flex gap-4 text-xs text-[#3d4a2a]/60">
         <span className="flex items-center gap-1">
           <Droplets size={12} className="text-[#6b8c3a]" />
-          {weather.precipToday > 0 ? `${weather.precipToday.toFixed(1)} mm today` : "No rain today"}
+          {weather.precipToday > 0 ? `${weather.precipToday.toFixed(1)} ${t.weather.mmToday}` : t.weather.noRainToday}
         </span>
         <span className="flex items-center gap-1">
           <Thermometer size={12} className="text-[#c9952b]" />
-          {weather.humidity}% humidity
+          {weather.humidity}% {t.weather.humidity}
         </span>
         <span className="flex items-center gap-1">
           <Wind size={12} className="text-[#3d4a2a]/50" />
@@ -149,7 +152,7 @@ export function WeatherWidget() {
       </div>
 
       {ageMin > 5 && (
-        <p className="text-[10px] text-[#3d4a2a]/30 mt-2">Updated {ageMin}m ago</p>
+        <p className="text-[10px] text-[#3d4a2a]/30 mt-2">{t.weather.updatedAgo(ageMin)}</p>
       )}
     </div>
   );

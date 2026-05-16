@@ -30,9 +30,6 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  background-image:
-    radial-gradient(circle at 20% 10%, #e8dfc8 0%, transparent 40%),
-    radial-gradient(circle at 80% 90%, #dcd0b3 0%, transparent 50%);
   min-height: 100dvh;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);

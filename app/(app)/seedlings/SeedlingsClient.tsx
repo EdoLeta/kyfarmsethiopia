@@ -9,6 +9,7 @@ import { PlantCombobox } from "@/components/PlantCombobox";
 import { Plant, addDays } from "@/lib/plantsData";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical, Pencil, Clock } from "lucide-react";
+import { offlineInsert } from "@/lib/offlineQueue";
 
 type Seedling = {
   id: string;
@@ -86,17 +87,18 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
-      const { data, error } = await supabase.from("seedlings").insert({ ...form, farm_id: farmId }).select().single();
-      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      const { data, error, queued } = await offlineInsert<Seedling>(supabase, "seedlings", { ...form, farm_id: farmId });
+      if (error) { setErrors({ _: error }); setSaving(false); return; }
       if (data) setSeedlings((p) => [...p, data]);
+      if (!queued) router.refresh();
     } else {
       const { data, error } = await supabase.from("seedlings").update(form).eq("id", editing!).select().single();
       if (error) { setErrors({ _: error.message }); setSaving(false); return; }
       if (data) setSeedlings((p) => p.map((s) => s.id === editing ? data : s));
+      router.refresh();
     }
     setSaving(false);
     close();
-    router.refresh();
   }
 
   async function remove(id: string) {

@@ -7,6 +7,7 @@ import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/compo
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween } from "@/lib/dates";
 import { Plus, Weight, TrendingUp, Check, Trash2, Beef } from "lucide-react";
+import { offlineInsert } from "@/lib/offlineQueue";
 
 type Animal = {
   id: string;
@@ -76,9 +77,11 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       photo_url: form.photo_url,
     };
     if (editing === "new") {
-      const { data, error } = await supabase.from("livestock").insert({ ...payload, farm_id: farmId }).select().single();
-      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      const { data, error, queued } = await offlineInsert<Animal>(supabase, "livestock", { ...payload, farm_id: farmId });
+      if (error) { setErrors({ _: error }); setSaving(false); return; }
       if (data) setLivestock((p) => [...p, data]);
+      if (!queued) router.refresh();
+      setSaving(false); close(); return;
     } else {
       const { data, error } = await supabase.from("livestock").update(payload).eq("id", editing!).select().single();
       if (error) { setErrors({ _: error.message }); setSaving(false); return; }
@@ -99,19 +102,19 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
     if (!weightForm.weight || !weightAnimal) return;
     if (Number(weightForm.weight) <= 0) return;
     setSaving(true);
-    const { data } = await supabase.from("weight_logs").insert({
+    const { data, queued: wQueued } = await offlineInsert<WeightLog>(supabase, "weight_logs", {
       livestock_id: weightAnimal.id,
       farm_id: farmId,
       date: weightForm.date,
       weight: Number(weightForm.weight),
-    }).select().single();
+    });
     if (data) setWeightLogs((p) => [...p, data]);
     await supabase.from("livestock").update({ current_weight: Number(weightForm.weight) }).eq("id", weightAnimal.id);
     setLivestock((p) => p.map((a) => a.id === weightAnimal.id ? { ...a, current_weight: Number(weightForm.weight) } : a));
     setWeightForm({ date: today(), weight: "" });
     setWeightAnimal(null);
     setSaving(false);
-    router.refresh();
+    if (!wQueued) router.refresh();
   }
 
   return (

@@ -7,6 +7,7 @@ import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/compo
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { Plus, MapPin, Check, Trash2, Hexagon } from "lucide-react";
+import { offlineInsert } from "@/lib/offlineQueue";
 
 type Hive = {
   id: string;
@@ -58,9 +59,11 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
-      const { data, error } = await supabase.from("hives").insert({ ...form, farm_id: farmId }).select().single();
-      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      const { data, error, queued } = await offlineInsert<Hive>(supabase, "hives", { ...form, farm_id: farmId });
+      if (error) { setErrors({ _: error }); setSaving(false); return; }
       if (data) setHives((p) => [...p, data]);
+      if (!queued) router.refresh();
+      setSaving(false); close(); return;
     } else {
       const { data, error } = await supabase.from("hives").update(form).eq("id", editing!).select().single();
       if (error) { setErrors({ _: error.message }); setSaving(false); return; }
@@ -90,12 +93,12 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       notes: harvestForm.notes || null,
       photo_url: harvestForm.photo_url,
     };
-    const { data } = await supabase.from("harvests").insert(payload).select().single();
+    const { data, queued } = await offlineInsert<Harvest>(supabase, "harvests", payload);
     if (data) setHarvests((p) => [data, ...p]);
     setHarvestForm(emptyHarvest(hives));
     setSaving(false);
     setHarvestOpen(false);
-    router.refresh();
+    if (!queued) router.refresh();
   }
 
   const totalKg = harvests.reduce((s, h) => s + Number(h.kg || 0), 0);

@@ -7,6 +7,7 @@ import { Btn, Card, Empty, Field, Input, Modal, Select } from "@/components/ui";
 import { today, fmtDate } from "@/lib/dates";
 import { useCurrency } from "@/lib/CurrencyContext";
 import { Plus, Check, Trash2, DollarSign } from "lucide-react";
+import { offlineInsert } from "@/lib/offlineQueue";
 
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
 type Expense = { id: string; date: string; category: string; item_description: string | null; amount_etb: number; notes: string | null };
@@ -68,9 +69,11 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       notes: saleForm.notes || null,
     };
     if (editing === "new-sale") {
-      const { data, error } = await supabase.from("sales").insert({ ...payload, farm_id: farmId }).select().single();
-      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      const { data, error, queued } = await offlineInsert<Sale>(supabase, "sales", { ...payload, farm_id: farmId });
+      if (error) { setErrors({ _: error }); setSaving(false); return; }
       if (data) setSales((p) => [data, ...p]);
+      if (!queued) router.refresh();
+      setSaving(false); close(); return;
     } else {
       const { data, error } = await supabase.from("sales").update(payload).eq("id", editing!).select().single();
       if (error) { setErrors({ _: error.message }); setSaving(false); return; }
@@ -102,9 +105,11 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       notes: expForm.notes || null,
     };
     if (editing === "new-expense") {
-      const { data, error } = await supabase.from("expenses").insert({ ...payload, farm_id: farmId }).select().single();
-      if (error) { setErrors({ _: error.message }); setSaving(false); return; }
+      const { data, error, queued } = await offlineInsert<Expense>(supabase, "expenses", { ...payload, farm_id: farmId });
+      if (error) { setErrors({ _: error }); setSaving(false); return; }
       if (data) setExpenses((p) => [data, ...p]);
+      if (!queued) router.refresh();
+      setSaving(false); close(); return;
     } else {
       const { data, error } = await supabase.from("expenses").update(payload).eq("id", editing!).select().single();
       if (error) { setErrors({ _: error.message }); setSaving(false); return; }

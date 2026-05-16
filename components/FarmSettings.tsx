@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Field, Input, Modal } from "@/components/ui";
-import { Settings, Check, LogOut, Download, FolderOpen, HardDrive } from "lucide-react";
+import { Settings, Check, LogOut, Download, FolderOpen, HardDrive, ChevronDown } from "lucide-react";
 import { useCurrency, type Currency } from "@/lib/CurrencyContext";
 
 type BackupRow = Record<string, unknown>;
@@ -34,6 +34,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
   const [saved, setSaved] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
   const supabase = createClient();
@@ -90,6 +91,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
   }
 
   async function handleImportFile(file: File) {
+    if (!confirm("This will add all records from the backup file to your current farm data. Continue?")) return;
     let backup: BackupFile;
     try {
       const text = await file.text();
@@ -181,31 +183,40 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
           )}
         </div>
 
-        {/* Data & Backups */}
+        {/* Data & Backups — collapsed by default */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">Data &amp; Backups</p>
-          <div className="rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 overflow-hidden">
-            <button
-              onClick={exportData}
-              disabled={exporting}
-              className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50 border-b border-[#3d4a2a]/10"
-            >
-              <Download size={16} className="text-[#6b8c3a] flex-shrink-0" />
-              <span className="flex-1 text-left">{exporting ? "Preparing export…" : "Export Farm Data"}</span>
-            </button>
-            <button
-              onClick={() => fileRef.current?.click()}
-              disabled={importing}
-              className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50"
-            >
-              <FolderOpen size={16} className="text-[#6b8c3a] flex-shrink-0" />
-              <span className="flex-1 text-left">{importing ? "Restoring data…" : "Import Backup File"}</span>
-            </button>
-          </div>
-          <div className="flex items-center gap-1.5 mt-2 px-1">
-            <HardDrive size={11} className="text-[#3d4a2a]/40 flex-shrink-0" />
-            <p className="text-[11px] text-[#3d4a2a]/50">Farm data is stored securely in the cloud and backed up on export.</p>
-          </div>
+          <button
+            onClick={() => setAdvancedOpen((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 text-sm text-[#3d4a2a]/70 hover:bg-[#ede7d4] transition-colors"
+          >
+            <span className="font-medium">Data &amp; Backups</span>
+            <ChevronDown size={15} className={`transition-transform duration-200 ${advancedOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          {advancedOpen && (
+            <div className="mt-2 rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 overflow-hidden">
+              <button
+                onClick={exportData}
+                disabled={exporting}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50 border-b border-[#3d4a2a]/10"
+              >
+                <Download size={16} className="text-[#6b8c3a] flex-shrink-0" />
+                <span className="flex-1 text-left">{exporting ? "Preparing export…" : "Export Farm Data"}</span>
+              </button>
+              <button
+                onClick={() => fileRef.current?.click()}
+                disabled={importing}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50"
+              >
+                <FolderOpen size={16} className="text-[#6b8c3a] flex-shrink-0" />
+                <span className="flex-1 text-left">{importing ? "Restoring data…" : "Import Backup File"}</span>
+              </button>
+              <div className="flex items-center gap-1.5 px-4 py-2.5 border-t border-[#3d4a2a]/10">
+                <HardDrive size={11} className="text-[#3d4a2a]/40 flex-shrink-0" />
+                <p className="text-[11px] text-[#3d4a2a]/50">Farm data is stored securely in the cloud and backed up on export.</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Hidden file input */}

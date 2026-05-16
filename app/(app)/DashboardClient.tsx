@@ -33,7 +33,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
   const tiles = [
     { label: "Plants", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
     { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, action: "View hives", icon: Hexagon, href: "/hives", tint: "#c9952b" },
-    { label: "Livestock", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
+    { label: "Animals", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
     { label: "Money", value: formatAmount(last30Sales), sub: `${last30Count} sales this month`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
   ];
 
@@ -95,13 +95,13 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
       </div>
 
       <div>
-        <h2 className="font-serif text-xl text-[#2d3820] mb-3">What happened today?</h2>
+        <h2 className="font-serif text-xl text-[#2d3820] mb-3">Log today's work</h2>
         <div className="grid grid-cols-2 gap-2">
           {[
             { icon: Sprout,     label: "Add plant batch",    href: "/seedlings?open=new",     tint: "#6b8c3a" },
             { icon: Beef,       label: "Add animal update",  href: "/livestock?open=new",     tint: "#a04030" },
             { icon: Hexagon,    label: "Log honey harvest",  href: "/hives?open=harvest",     tint: "#c9952b" },
-            { icon: DollarSign, label: "Add sale / expense", href: "/sales?open=new",         tint: "#3d4a2a" },
+            { icon: DollarSign, label: "Add sale or expense", href: "/sales?open=new",         tint: "#3d4a2a" },
           ].map((a) => (
             <Link key={a.label} href={a.href} className="active:scale-95 transition-transform duration-100 block">
               <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center gap-3 hover:border-[#3d4a2a]/30 transition-colors h-full">

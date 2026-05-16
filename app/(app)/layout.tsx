@@ -25,13 +25,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-dvh">
       <header className="px-5 pt-6 pb-3 max-w-[720px] mx-auto">
         <div className="flex items-center justify-between">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="KY Farms"
-            className="h-10 w-auto"
-            style={{ mixBlendMode: "multiply" }}
-          />
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt=""
+              className="h-10 w-auto flex-shrink-0"
+              style={{ mixBlendMode: "multiply" }}
+            />
+            <div className="leading-none">
+              <p className="font-serif text-[1.1rem] text-[#2d3820] leading-tight tracking-tight">KY Farms</p>
+              <p className="text-[9px] uppercase tracking-[0.22em] text-[#3d4a2a]/50 font-semibold mt-0.5">Field Journal</p>
+            </div>
+          </div>
           <div className="flex items-center gap-2">
             {firstName && (
               <span className="text-sm text-[#3d4a2a]/60 font-medium">{firstName}</span>

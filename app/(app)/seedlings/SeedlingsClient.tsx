@@ -8,7 +8,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { PlantCombobox } from "@/components/PlantCombobox";
 import { Plant, addDays } from "@/lib/plantsData";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
-import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical } from "lucide-react";
+import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical, Pencil, Clock } from "lucide-react";
 
 type Seedling = {
   id: string;
@@ -49,6 +49,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   const [seedlings, setSeedlings] = useState(initial);
   const [filter, setFilter] = useState<StatusFilter>("All");
   const [sort, setSort] = useState<SortOption>("ready");
+  const [preview, setPreview] = useState<Seedling | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(emptyForm());
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
@@ -63,6 +64,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     setForm({ variety: s.variety, qty: s.qty, sown: s.sown, ready: s.ready, location: s.location, notes: s.notes, photo_url: s.photo_url, status: s.status ?? "Seedling" });
     setErrors({});
     setSelectedPlant(null);
+    setPreview(null);
     setEditing(s.id);
   };
 
@@ -191,7 +193,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
               const readyLabel = days === null ? "No date" : days < 0 ? "Overdue" : days === 0 ? "Ready today" : `${days}d to ready`;
               const isReady = days !== null && days <= 7;
               return (
-                <Card key={s.id} onClick={() => openEdit(s)}>
+                <Card key={s.id} onClick={() => setPreview(s)}>
                   <div className="flex items-start gap-3">
                     {s.photo_url && (
                       <img src={s.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
@@ -233,6 +235,81 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           </div>
         </>
       )}
+
+      {/* Preview sheet */}
+      <Modal open={!!preview} onClose={() => setPreview(null)} title={preview?.variety ?? ""}>
+        {preview && (() => {
+          const days = preview.ready ? daysBetween(today(), preview.ready) : null;
+          const readyLabel = days === null ? "No ready date" : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? "Ready today!" : `Ready in ${days} days`;
+          const isReady = days !== null && days <= 7;
+          return (
+            <div className="space-y-4">
+              {preview.photo_url && (
+                <img src={preview.photo_url} alt="" className="w-full h-48 object-cover rounded-2xl" />
+              )}
+
+              {/* Status + ready badge row */}
+              <div className="flex items-center gap-2">
+                <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${STATUS_COLORS[preview.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                  {preview.status}
+                </span>
+                {preview.ready && (
+                  <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                    {readyLabel}
+                  </span>
+                )}
+              </div>
+
+              {/* Key stats */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-[#f5efe0] rounded-xl p-3">
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">Quantity</p>
+                  <p className="font-serif text-2xl text-[#2d3820]">{preview.qty}</p>
+                  <p className="text-xs text-[#3d4a2a]/60">plants</p>
+                </div>
+                <div className="bg-[#f5efe0] rounded-xl p-3">
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">Days left</p>
+                  <p className="font-serif text-2xl text-[#2d3820]">{days !== null ? Math.max(0, days) : "—"}</p>
+                  <p className="text-xs text-[#3d4a2a]/60">to ready date</p>
+                </div>
+              </div>
+
+              {/* Dates */}
+              <div className="space-y-2">
+                {preview.sown && (
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Calendar size={14} /> Sown</span>
+                    <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.sown)}</span>
+                  </div>
+                )}
+                {preview.ready && (
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Clock size={14} /> Ready</span>
+                    <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.ready)}</span>
+                  </div>
+                )}
+                {preview.location && (
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><MapPin size={14} /> Location</span>
+                    <span className="text-sm font-medium text-[#2d3820]">{preview.location}</span>
+                  </div>
+                )}
+              </div>
+
+              {preview.notes && (
+                <div className="bg-[#f5efe0] rounded-xl p-3">
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1.5">Notes</p>
+                  <p className="text-sm text-[#2d3820] leading-relaxed">{preview.notes}</p>
+                </div>
+              )}
+
+              <Btn onClick={() => openEdit(preview)} className="w-full justify-center mt-2">
+                <Pencil size={16} /> Edit batch
+              </Btn>
+            </div>
+          );
+        })()}
+      </Modal>
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? "New seedling batch" : "Edit batch"}>
         <Field label="Photo">

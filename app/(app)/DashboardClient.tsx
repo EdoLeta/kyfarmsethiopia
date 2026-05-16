@@ -13,9 +13,10 @@ type Props = {
   harvests: { kg: number }[];
   livestock: { tag: string; current_weight: number | null; target_weight: number | null }[];
   sales: { amount_etb: number; date: string }[];
+  expenses: { amount_etb: number; date: string }[];
 };
 
-export function DashboardClient({ seedlings, hives, harvests, livestock, sales }: Props) {
+export function DashboardClient({ seedlings, hives, harvests, livestock, sales, expenses }: Props) {
   const { formatAmount } = useCurrency();
   const totalSeedlings = seedlings.reduce((s, x) => s + Number(x.qty || 0), 0);
   const readySoon = seedlings.filter((s) => {
@@ -30,12 +31,15 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
   const last30 = sales.filter((s) => daysBetween(s.date, today()) <= 30);
   const last30Sales = last30.reduce((s, x) => s + Number(x.amount_etb || 0), 0);
   const last30Count = last30.length;
+  const last30Exp = expenses.filter((e) => daysBetween(e.date, today()) <= 30);
+  const last30ExpTotal = last30Exp.reduce((s, x) => s + Number(x.amount_etb || 0), 0);
+  const last30Net = last30Sales - last30ExpTotal;
 
   const tiles = [
     { label: "Plants", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
     { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, action: "View hives", icon: Hexagon, href: "/hives", tint: "#c9952b" },
     { label: "Animals", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
-    { label: "Money", value: formatAmount(last30Sales), sub: `${last30Count} sales this month`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
+    { label: "Money", value: `${last30Net >= 0 ? "+" : "−"}${formatAmount(Math.abs(last30Net))}`, sub: `↑ ${formatAmount(last30Sales)} · ↓ ${formatAmount(last30ExpTotal)}`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a", netPositive: last30Net >= 0 },
   ];
 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];
@@ -84,8 +88,8 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
                 <t.icon size={44} strokeWidth={1.5} />
               </div>
               <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/50">{t.label}</p>
-              <p className="font-serif text-3xl text-[#2d3820] mt-1 truncate">{t.value}</p>
-              <p className="text-xs text-[#3d4a2a]/60 mt-1">{t.sub}</p>
+              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in t ? (t.netPositive ? "text-[#6b8c3a]" : "text-[#5a4a3a]") : "text-[#2d3820]"}`}>{t.value}</p>
+              <p className="text-xs text-[#3d4a2a]/60 mt-1 truncate">{t.sub}</p>
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#3d4a2a]/8">
                 <span className="text-xs font-medium text-[#3d4a2a]/50">{t.action}</span>
                 <ChevronRight size={14} className="text-[#3d4a2a]/40" />

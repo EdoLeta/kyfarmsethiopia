@@ -9,12 +9,12 @@ import { useCurrency } from "@/lib/CurrencyContext";
 import { Plus, Check, Trash2, DollarSign } from "lucide-react";
 
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
-type Expense = { id: string; date: string; category: string; amount_etb: number; notes: string | null };
+type Expense = { id: string; date: string; category: string; item_description: string | null; amount_etb: number; notes: string | null };
 
-const EXPENSE_CATEGORIES = ["Feed", "Containers", "Supplies", "Transport", "Labor", "Equipment", "Other"];
+const EXPENSE_CATEGORIES = ["Feed", "Seeds & Fertilizer", "Hive Equipment", "Fuel", "Veterinary/Medical", "Utilities/Other"];
 
 const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "", category: "Plants", notes: "" });
-const emptyExp = () => ({ date: today(), category: "Feed", amount_etb: "", notes: "" });
+const emptyExp = () => ({ date: today(), category: "Feed", item_description: "", amount_etb: "", notes: "" });
 
 export function SalesClient({ farmId, sales: initial, expenses: initialExp, autoOpen }: { farmId: string; sales: Sale[]; expenses: Expense[]; autoOpen?: string }) {
   const [sales, setSales] = useState(initial);
@@ -44,7 +44,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
     setEditing(s.id);
   };
   const openEditExp = (e: Expense) => {
-    setExpForm({ date: e.date, category: e.category, amount_etb: String(e.amount_etb), notes: e.notes ?? "" });
+    setExpForm({ date: e.date, category: e.category, item_description: e.item_description ?? "", amount_etb: String(e.amount_etb), notes: e.notes ?? "" });
     setErrors({});
     setEditing(e.id);
   };
@@ -89,6 +89,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
   async function saveExpense() {
     const errs: Record<string, string> = {};
+    if (!expForm.item_description?.trim()) errs.item_description = "Item description is required";
     if (!expForm.amount_etb) errs.amount_etb = "Amount is required";
     else if (Number(expForm.amount_etb) < 0) errs.amount_etb = "Amount cannot be negative";
     if (Object.keys(errs).length) { setErrors(errs); return; }
@@ -96,6 +97,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
     const payload = {
       date: expForm.date,
       category: expForm.category,
+      item_description: expForm.item_description?.trim() || null,
       amount_etb: Number(expForm.amount_etb),
       notes: expForm.notes || null,
     };
@@ -188,8 +190,8 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
           <Card key={e.id} onClick={() => openEditExp(e)} className="!py-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[#2d3820] font-medium">{e.category}</p>
-                <p className="text-xs text-[#3d4a2a]/60">{e.notes ? `${e.notes} · ` : ""}{fmtDate(e.date)}</p>
+                <p className="text-[#2d3820] font-medium">{e.item_description || e.category}</p>
+                <p className="text-xs text-[#3d4a2a]/60">{e.category} · {fmtDate(e.date)}</p>
               </div>
               <p className="font-serif text-xl text-[#a04030]">-{formatAmount(e.amount_etb)}</p>
             </div>
@@ -220,13 +222,14 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Expense modal */}
       <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? "Record expense" : "Edit expense"}>
-        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </Select>
         </Field>
+        <Field label="Item Description" required error={errors.item_description}><Input value={expForm.item_description} onChange={(e) => ef("item_description", e.target.value)} placeholder="e.g. Chicken feed — 50 kg bag" maxLength={150} /></Field>
         <Field label="Date"><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
+        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

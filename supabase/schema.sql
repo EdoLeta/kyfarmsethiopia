@@ -121,6 +121,7 @@ create table expenses (
   farm_id uuid references farms(id) on delete cascade not null,
   date date not null,
   category text not null,
+  item_description text,
   amount_etb numeric(10,2) not null default 0,
   notes text,
   created_at timestamptz default now()

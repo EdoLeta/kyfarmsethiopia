@@ -19,12 +19,14 @@ export default async function DashboardPage() {
     { data: harvests },
     { data: livestock },
     { data: sales },
+    { data: expenses },
   ] = await Promise.all([
     supabase.from("seedlings").select("variety, qty, ready").eq("farm_id", farmId),
     supabase.from("hives").select("name, last_inspection").eq("farm_id", farmId),
     supabase.from("harvests").select("kg").eq("farm_id", farmId),
     supabase.from("livestock").select("tag, current_weight, target_weight").eq("farm_id", farmId),
     supabase.from("sales").select("amount_etb, date").eq("farm_id", farmId),
+    supabase.from("expenses").select("amount_etb, date").eq("farm_id", farmId),
   ]);
 
   return (
@@ -34,6 +36,7 @@ export default async function DashboardPage() {
       harvests={harvests ?? []}
       livestock={livestock ?? []}
       sales={sales ?? []}
+      expenses={expenses ?? []}
     />
   );
 }

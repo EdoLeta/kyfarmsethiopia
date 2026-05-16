@@ -87,7 +87,7 @@ export function Modal({
       >
         <div className="sticky top-0 bg-[#faf6ea] px-6 pt-6 pb-4 border-b border-[#3d4a2a]/10 flex items-center justify-between">
           <h3 className="font-serif text-2xl text-[#2d3820]">{title}</h3>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-[#3d4a2a]/10">
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-[#3d4a2a]/10">
             <X size={20} className="text-[#3d4a2a]" />
           </button>
         </div>
@@ -111,8 +111,11 @@ export function Card({
   return (
     <div
       onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
       className={`bg-[#faf6ea] rounded-2xl p-5 border border-[#3d4a2a]/10 ${
-        onClick ? "cursor-pointer hover:border-[#3d4a2a]/30 transition-colors" : ""
+        onClick ? "cursor-pointer hover:border-[#3d4a2a]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8c3a]" : ""
       } ${className}`}
     >
       {children}

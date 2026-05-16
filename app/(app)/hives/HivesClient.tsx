@@ -196,14 +196,14 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Hive name or ID" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
+        <Field label="Hive name or ID" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" maxLength={80} /></Field>
         <Field label="Status">
           <Select value={form.health} onChange={(e) => f("health", e.target.value)}>
             <option>Strong</option><option>Good</option><option>Weak</option><option>Concerned</option>
           </Select>
         </Field>
         <Field label="Last inspection"><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
-        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
+        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveHive} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
@@ -218,8 +218,8 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
             {hives.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </Select>
         </Field>
-        <Field label="Amount harvested (kg)"><Input type="number" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
-        <Field label="Notes"><Input value={harvestForm.notes} onChange={(e) => hf("notes", e.target.value)} placeholder="Anything to note…" /></Field>
+        <Field label="Amount harvested (kg)"><Input type="number" min="0.1" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
+        <Field label="Notes"><Input value={harvestForm.notes} onChange={(e) => hf("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="harvests" value={harvestForm.photo_url} onChange={(url) => setHarvestForm((p) => ({ ...p, photo_url: url }))} />
         </Field>

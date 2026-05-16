@@ -149,7 +149,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           </div>
         )}
         <Field label="Quantity" required error={errors.qty}>
-          <Input type="number" value={form.qty || ""} onChange={(e) => f("qty", Number(e.target.value))} placeholder="48" />
+          <Input type="number" min="1" step="1" value={form.qty || ""} onChange={(e) => f("qty", Number(e.target.value))} placeholder="48" />
         </Field>
         <Field label="Status">
           <Select value={form.status} onChange={(e) => f("status", e.target.value)}>
@@ -173,7 +173,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         </Field>
         <Field label="Ready date"><Input type="date" value={form.ready ?? ""} onChange={(e) => f("ready", e.target.value)} /></Field>
         <Field label="Notes">
-          <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder="Anything to remember..." />
+          <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder="Anything to remember..." maxLength={500} />
         </Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

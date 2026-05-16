@@ -131,6 +131,8 @@ export function PlantCombobox({ value, onPlantSelect }: Props) {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Plant name"
+                maxLength={80}
+                aria-label="New plant name"
                 className="w-full px-3 py-2 rounded-lg border border-[#c8bfa8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
               />
               <div className="flex gap-2">
@@ -145,8 +147,11 @@ export function PlantCombobox({ value, onPlantSelect }: Props) {
                   type="number"
                   value={newDays}
                   onChange={(e) => setNewDays(e.target.value)}
-                  placeholder="Days to mature"
-                  className="w-32 px-3 py-2 rounded-lg border border-[#c8bfa8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                  placeholder="Days"
+                  min="1"
+                  max="365"
+                  aria-label="Days to mature"
+                  className="w-24 px-3 py-2 rounded-lg border border-[#c8bfa8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
                 />
               </div>
               <div className="flex gap-2 pt-1">

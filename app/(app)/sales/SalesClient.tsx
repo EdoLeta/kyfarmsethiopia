@@ -54,6 +54,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
   async function saveSale() {
     const errs: Record<string, string> = {};
     if (!saleForm.amount_etb) errs.amount_etb = "Amount is required";
+    else if (Number(saleForm.amount_etb) < 0) errs.amount_etb = "Amount cannot be negative";
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
@@ -88,6 +89,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
   async function saveExpense() {
     const errs: Record<string, string> = {};
     if (!expForm.amount_etb) errs.amount_etb = "Amount is required";
+    else if (Number(expForm.amount_etb) < 0) errs.amount_etb = "Amount cannot be negative";
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
@@ -125,17 +127,17 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       <h1 className="font-serif text-3xl text-[#2d3820]">Sales & Expenses</h1>
 
       <div className="grid grid-cols-3 gap-2">
-        <Card className="!p-3 text-center">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Sales</p>
-          <p className="font-serif text-lg sm:text-2xl text-[#6b8c3a] truncate">{formatCurrency(totalSales)}</p>
+        <Card className="!p-3 text-center min-w-0">
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Sales</p>
+          <p className="font-serif text-base sm:text-xl text-[#6b8c3a] truncate">{formatCurrency(totalSales)}</p>
         </Card>
-        <Card className="!p-3 text-center">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Expenses</p>
-          <p className="font-serif text-lg sm:text-2xl text-[#a04030] truncate">{formatCurrency(totalExp)}</p>
+        <Card className="!p-3 text-center min-w-0">
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Expenses</p>
+          <p className="font-serif text-base sm:text-xl text-[#a04030] truncate">{formatCurrency(totalExp)}</p>
         </Card>
-        <Card className="!p-3 text-center">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Net</p>
-          <p className={`font-serif text-lg sm:text-2xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatCurrency(net)}</p>
+        <Card className="!p-3 text-center min-w-0">
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Net</p>
+          <p className={`font-serif text-base sm:text-xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatCurrency(net)}</p>
         </Card>
       </div>
 
@@ -196,7 +198,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Sale modal */}
       <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? "Record sale" : "Edit sale"}>
-        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
             <option>Plants</option>
@@ -206,8 +208,8 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
           </Select>
         </Field>
         <Field label="Date"><Input type="date" value={saleForm.date} onChange={(e) => sf("date", e.target.value)} /></Field>
-        <Field label="Related item (optional)"><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder="e.g. Roma tomato seedlings" /></Field>
-        <Field label="Notes"><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder="Anything to note…" /></Field>
+        <Field label="Related item (optional)"><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder="e.g. Roma tomato seedlings" maxLength={100} /></Field>
+        <Field label="Notes"><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveSale} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
@@ -217,14 +219,14 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Expense modal */}
       <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? "Record expense" : "Edit expense"}>
-        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </Select>
         </Field>
         <Field label="Date"><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
-        <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" /></Field>
+        <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveExpense} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>

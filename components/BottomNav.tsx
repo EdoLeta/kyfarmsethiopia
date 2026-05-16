@@ -24,6 +24,7 @@ export function BottomNav() {
             <Link
               key={href}
               href={href}
+              aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-1 py-2 px-3 rounded-2xl transition-all active:scale-90 active:opacity-60 select-none ${
                 active ? "text-[#3d4a2a]" : "text-[#3d4a2a]/60"
               }`}

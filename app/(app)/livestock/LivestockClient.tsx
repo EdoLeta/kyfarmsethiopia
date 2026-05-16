@@ -97,6 +97,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
 
   async function saveWeight() {
     if (!weightForm.weight || !weightAnimal) return;
+    if (Number(weightForm.weight) <= 0) return;
     setSaving(true);
     const { data } = await supabase.from("weight_logs").insert({
       livestock_id: weightAnimal.id,
@@ -141,7 +142,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
                   <img src={a.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
                 )}
                 <div className="flex-1 flex items-start justify-between gap-3">
-                  <div onClick={() => openEdit(a)} className="flex-1 cursor-pointer">
+                  <div onClick={() => openEdit(a)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openEdit(a); }} role="button" tabIndex={0} aria-label={`Edit ${a.tag}`} className="flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8c3a] rounded-lg">
                     <h3 className="font-serif text-xl text-[#2d3820]">
                       {a.tag} <span className="font-sans text-sm text-[#3d4a2a]/60 font-normal">· {a.breed}</span>
                     </h3>
@@ -150,7 +151,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
                       <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} kg/day avg</span>
                     </div>
                   </div>
-                  <Btn variant="soft" onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
+                  <Btn variant="soft" aria-label={`Log weight for ${a.tag}`} onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
                     <Weight size={16} />
                   </Btn>
                 </div>
@@ -180,14 +181,14 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
             <option>Other</option>
           </Select>
         </Field>
-        <Field label="Name or ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="e.g. C-106" /></Field>
+        <Field label="Name or ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="e.g. C-106" maxLength={50} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Purchase date"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
-          <Field label="Purchase price (ETB)"><Input type="number" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
+          <Field label="Purchase price (ETB)"><Input type="number" min="0" step="0.01" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Estimated weight (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
-          <Field label="Target weight (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
+          <Field label="Estimated weight (kg)"><Input type="number" min="0" step="0.1" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
+          <Field label="Target weight (kg)"><Input type="number" min="1" step="0.1" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
         </div>
         <Field label="Health status">
           <Select value={form.health_status ?? "Healthy"} onChange={(e) => f("health_status", e.target.value)}>
@@ -196,7 +197,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
             <option>Sick</option>
           </Select>
         </Field>
-        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
+        <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
@@ -206,7 +207,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
 
       <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={`Log weight — ${weightAnimal?.tag}`}>
         <Field label="Date"><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
-        <Field label="Weight (kg)"><Input type="number" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
+        <Field label="Weight (kg)"><Input type="number" min="1" step="0.1" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
         <Btn onClick={saveWeight} disabled={saving} className="w-full justify-center mt-2"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
       </Modal>
     </div>

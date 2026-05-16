@@ -40,6 +40,7 @@ export function FarmSettings({ farm }: { farm: Farm }) {
     <>
       <button
         onClick={() => setOpen(true)}
+        aria-label="Farm settings"
         className="p-2 rounded-full hover:bg-[#3d4a2a]/10 transition-colors text-[#3d4a2a]/50"
       >
         <Settings size={18} />

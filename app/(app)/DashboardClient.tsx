@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
 import { useCurrency } from "@/lib/CurrencyContext";
+import { WeatherWidget } from "@/components/WeatherWidget";
 import { Sprout, Hexagon, Beef, DollarSign, Sun, ChevronRight } from "lucide-react";
 
 type Props = {
@@ -93,6 +94,8 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
           </Link>
         ))}
       </div>
+
+      <WeatherWidget />
 
       <div>
         <h2 className="font-serif text-xl text-[#2d3820] mb-3">Log today's work</h2>

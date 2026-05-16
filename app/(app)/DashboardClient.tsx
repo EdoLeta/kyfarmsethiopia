@@ -31,10 +31,10 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
     .reduce((s, x) => s + Number(x.amount_etb || 0), 0);
 
   const tiles = [
-    { label: "Seedlings", value: totalSeedlings, sub: `${readySoon} ready this week`, icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
-    { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, icon: Hexagon, href: "/hives", tint: "#c9952b" },
-    { label: "Livestock", value: livestock.length, sub: `${animalsAtTarget} near target`, icon: Beef, href: "/livestock", tint: "#a04030" },
-    { label: "Sales (30d)", value: formatCurrency(last30Sales), sub: `${sales.length} total orders`, icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
+    { label: "Seedlings", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
+    { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, action: "View hives", icon: Hexagon, href: "/hives", tint: "#c9952b" },
+    { label: "Livestock", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
+    { label: "Sales (30d)", value: formatCurrency(last30Sales), sub: `${sales.length} total orders`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
   ];
 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];
@@ -77,14 +77,18 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
 
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href}>
-            <Card className="relative overflow-hidden h-full">
-              <div className="absolute top-3 right-3 opacity-20" style={{ color: t.tint }}>
-                <t.icon size={48} strokeWidth={1.5} />
+          <Link key={t.label} href={t.href} className="active:scale-95 transition-transform duration-100 block">
+            <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#f0e8d4]">
+              <div className="absolute top-3 right-3 opacity-15" style={{ color: t.tint }}>
+                <t.icon size={44} strokeWidth={1.5} />
               </div>
-              <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">{t.label}</p>
+              <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/50">{t.label}</p>
               <p className="font-serif text-3xl text-[#2d3820] mt-1 truncate">{t.value}</p>
-              <p className="text-xs text-[#3d4a2a]/70 mt-2">{t.sub}</p>
+              <p className="text-xs text-[#3d4a2a]/60 mt-1">{t.sub}</p>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#3d4a2a]/8">
+                <span className="text-xs font-medium text-[#3d4a2a]/50">{t.action}</span>
+                <ChevronRight size={14} className="text-[#3d4a2a]/40" />
+              </div>
             </Card>
           </Link>
         ))}

@@ -8,7 +8,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { PlantCombobox } from "@/components/PlantCombobox";
 import { Plant, addDays } from "@/lib/plantsData";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
-import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2 } from "lucide-react";
+import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical } from "lucide-react";
 
 type Seedling = {
   id: string;
@@ -24,16 +24,36 @@ type Seedling = {
 
 type Form = Omit<Seedling, "id">;
 
+const STATUS_FILTERS = ["All", "Seedling", "Rooting", "Ready to sell", "Sold"] as const;
+type StatusFilter = typeof STATUS_FILTERS[number];
+
+const SORT_OPTIONS = [
+  { value: "ready",  label: "Ready date" },
+  { value: "name",   label: "Name A–Z" },
+  { value: "qty",    label: "Quantity" },
+] as const;
+type SortOption = typeof SORT_OPTIONS[number]["value"];
+
+const STATUS_COLORS: Record<string, string> = {
+  "Seedling":      "bg-[#e8dfc8] text-[#3d4a2a]",
+  "Rooting":       "bg-[#dce8c8] text-[#3d4a2a]",
+  "Ready to sell": "bg-[#6b8c3a] text-[#f5efe0]",
+  "Sold":          "bg-[#3d4a2a]/20 text-[#3d4a2a]/60",
+};
+
 const emptyForm = (): Form => ({
   variety: "", qty: 0, sown: today(), ready: "", location: "", notes: "", photo_url: null, status: "Seedling",
 });
 
 export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farmId: string; seedlings: Seedling[]; autoOpen?: string }) {
   const [seedlings, setSeedlings] = useState(initial);
+  const [filter, setFilter] = useState<StatusFilter>("All");
+  const [sort, setSort] = useState<SortOption>("ready");
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(emptyForm());
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
@@ -49,6 +69,13 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   useEffect(() => { if (autoOpen === "new") openNew(); }, []);
   const close = () => { setEditing(null); setErrors({}); };
   const f = (k: keyof Form, v: string | number | null) => setForm((p) => ({ ...p, [k]: v }));
+
+  async function loadSampleData() {
+    setSeeding(true);
+    await fetch("/api/seed-plants", { method: "POST" });
+    router.refresh();
+    setSeeding(false);
+  }
 
   async function save() {
     const errs: Record<string, string> = {};
@@ -76,6 +103,26 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     close();
   }
 
+  // Filter + sort
+  const visible = seedlings
+    .filter((s) => filter === "All" || s.status === filter)
+    .sort((a, b) => {
+      if (sort === "ready") {
+        if (!a.ready && !b.ready) return 0;
+        if (!a.ready) return 1;
+        if (!b.ready) return -1;
+        return a.ready.localeCompare(b.ready);
+      }
+      if (sort === "name") return a.variety.localeCompare(b.variety);
+      if (sort === "qty") return b.qty - a.qty;
+      return 0;
+    });
+
+  const counts = STATUS_FILTERS.reduce<Record<string, number>>((acc, s) => {
+    acc[s] = s === "All" ? seedlings.length : seedlings.filter((x) => x.status === s).length;
+    return acc;
+  }, {});
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -91,39 +138,101 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           icon={Leaf}
           message="No plant batches yet. Add the first batch your mom is growing, then track quantity, status, photos, and readiness for sale."
           primaryAction={{ label: "Add batch", onClick: openNew }}
+          secondaryAction={{ label: seeding ? "Loading…" : "Load sample data", onClick: loadSampleData }}
         />
       )}
 
-      <div className="space-y-3">
-        {seedlings.map((s) => {
-          const days = s.ready ? daysBetween(today(), s.ready) : null;
-          const status = days === null ? "No date" : days < 0 ? "Ready now" : days === 0 ? "Ready today" : `${days}d to ready`;
-          const isReady = days !== null && days <= 7;
-          return (
-            <Card key={s.id} onClick={() => openEdit(s)}>
-              <div className="flex items-start gap-3">
-                {s.photo_url && (
-                  <img src={s.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
-                )}
-                <div className="flex-1 min-w-0 flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
-                      <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} plants</span>
-                      {s.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {s.location}</span>}
-                      {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> sown {fmtDate(s.sown)}</span>}
+      {seedlings.length > 0 && (
+        <>
+          {/* Filter chips */}
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 scrollbar-hide">
+            {STATUS_FILTERS.map((s) => (
+              <button
+                key={s}
+                onClick={() => setFilter(s)}
+                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                  filter === s
+                    ? "bg-[#3d4a2a] text-[#f5efe0]"
+                    : "bg-[#e8dfc8] text-[#3d4a2a]/70 hover:bg-[#dcd0b3]"
+                }`}
+              >
+                {s} {counts[s] > 0 && <span className="opacity-60 ml-0.5">{counts[s]}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* Sort row */}
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[#3d4a2a]/50">
+              {visible.length} batch{visible.length !== 1 ? "es" : ""}
+              {filter !== "All" ? ` · ${filter}` : ""}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <ArrowUpDown size={12} className="text-[#3d4a2a]/40" />
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortOption)}
+                className="text-xs text-[#3d4a2a]/70 bg-transparent border-none focus:outline-none cursor-pointer font-medium"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Card list */}
+          <div className="space-y-3">
+            {visible.length === 0 && (
+              <p className="text-center text-sm text-[#3d4a2a]/50 py-8">No {filter.toLowerCase()} batches.</p>
+            )}
+            {visible.map((s) => {
+              const days = s.ready ? daysBetween(today(), s.ready) : null;
+              const readyLabel = days === null ? "No date" : days < 0 ? "Overdue" : days === 0 ? "Ready today" : `${days}d to ready`;
+              const isReady = days !== null && days <= 7;
+              return (
+                <Card key={s.id} onClick={() => openEdit(s)}>
+                  <div className="flex items-start gap-3">
+                    {s.photo_url && (
+                      <img src={s.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
+                        <span className={`text-xs px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${STATUS_COLORS[s.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                          {s.status}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                        <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} plants</span>
+                        {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> {fmtDate(s.sown)}</span>}
+                        {s.ready && (
+                          <span className={`inline-flex items-center gap-1 ${isReady ? "text-[#6b8c3a] font-medium" : ""}`}>
+                            → {readyLabel}
+                          </span>
+                        )}
+                      </div>
+                      {s.notes && <p className="text-xs text-[#3d4a2a]/60 mt-1.5 italic">&ldquo;{s.notes}&rdquo;</p>}
                     </div>
-                    {s.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{s.notes}&rdquo;</p>}
                   </div>
-                  <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                    {status}
-                  </div>
-                </div>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Dev tool */}
+          <div className="flex items-center gap-2 pt-2 border-t border-[#3d4a2a]/10">
+            <FlaskConical size={13} className="text-[#3d4a2a]/30" />
+            <p className="text-xs text-[#3d4a2a]/40 flex-1">Sample data loaded for demo</p>
+            <button
+              onClick={async () => { await fetch("/api/seed-plants", { method: "DELETE" }); router.refresh(); }}
+              className="text-xs text-[#a04030]/60 hover:text-[#a04030] transition-colors"
+            >
+              Clear sample data
+            </button>
+          </div>
+        </>
+      )}
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? "New seedling batch" : "Edit batch"}>
         <Field label="Photo">
@@ -135,9 +244,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             onPlantSelect={(plant, name) => {
               setSelectedPlant(plant);
               f("variety", name);
-              if (plant && form.sown) {
-                f("ready", addDays(form.sown, plant.daysToMature));
-              }
+              if (plant && form.sown) f("ready", addDays(form.sown, plant.daysToMature));
             }}
           />
         </Field>
@@ -165,9 +272,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             value={form.sown ?? ""}
             onChange={(e) => {
               f("sown", e.target.value);
-              if (selectedPlant && e.target.value) {
-                f("ready", addDays(e.target.value, selectedPlant.daysToMature));
-              }
+              if (selectedPlant && e.target.value) f("ready", addDays(e.target.value, selectedPlant.daysToMature));
             }}
           />
         </Field>

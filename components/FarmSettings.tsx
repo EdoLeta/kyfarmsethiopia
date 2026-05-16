@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Btn, Field, Input, Modal } from "@/components/ui";
 import { Settings, Check, LogOut, Download, FolderOpen, HardDrive, ChevronDown } from "lucide-react";
 import { useCurrency, type Currency } from "@/lib/CurrencyContext";
+import { getAutomationSettings, saveAutomationSettings, AUTOMATION_DEFAULTS, type AutomationSettings } from "@/lib/automationSettings";
 
 type BackupRow = Record<string, unknown>;
 type BackupFile = {
@@ -35,6 +36,13 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [automation, setAutomation] = useState<AutomationSettings>(() =>
+    typeof window !== "undefined" ? getAutomationSettings() : AUTOMATION_DEFAULTS
+  );
+  const af = (k: keyof AutomationSettings, v: string) => {
+    const n = Math.max(0, parseInt(v) || 0);
+    setAutomation((p) => ({ ...p, [k]: n }));
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
   const supabase = createClient();
@@ -42,6 +50,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
   async function save() {
     setSaving(true);
+    saveAutomationSettings(automation);
     await supabase.auth.updateUser({ data: { display_name: name.trim() } });
     setSaving(false);
     setSaved(true);
@@ -181,6 +190,60 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
               {rateAge && <span className="text-xs text-[#3d4a2a]/50">{rateAge}</span>}
             </div>
           )}
+        </div>
+
+        {/* Automation */}
+        <div className="mb-4">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">Automation</p>
+          <div className="rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
+            <div className="flex items-center justify-between px-4 py-3 gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-[#2d3820] font-medium">Hive inspection interval</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Warn if a hive hasn't been checked</p>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <input
+                  type="number" min="1" max="90"
+                  value={automation.hiveInspectionDays}
+                  onChange={(e) => af("hiveInspectionDays", e.target.value)}
+                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                />
+                <span className="text-xs text-[#3d4a2a]/60">days</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between px-4 py-3 gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-[#2d3820] font-medium">Sprout moisture reminder</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Check moisture after sowing (0 = off)</p>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <input
+                  type="number" min="0" max="30"
+                  value={automation.seedlingMoistureDays}
+                  onChange={(e) => af("seedlingMoistureDays", e.target.value)}
+                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                />
+                <span className="text-xs text-[#3d4a2a]/60">days</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between px-4 py-3 gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-[#2d3820] font-medium">Near-target weight buffer</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Flag animals within this % of goal</p>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <input
+                  type="number" min="1" max="30"
+                  value={automation.livestockWeightBuffer}
+                  onChange={(e) => af("livestockWeightBuffer", e.target.value)}
+                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                />
+                <span className="text-xs text-[#3d4a2a]/60">%</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Data & Backups — collapsed by default */}

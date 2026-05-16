@@ -1,14 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
-import { today, daysBetween, fmtDate } from "@/lib/dates";
+import { today, daysBetween } from "@/lib/dates";
 import { useCurrency } from "@/lib/CurrencyContext";
 import { WeatherWidget } from "@/components/WeatherWidget";
+import { getAutomationSettings, AUTOMATION_DEFAULTS } from "@/lib/automationSettings";
 import { Sprout, Hexagon, Beef, DollarSign, Sun, ChevronRight } from "lucide-react";
 
 type Props = {
-  seedlings: { variety: string; qty: number; ready: string | null }[];
+  seedlings: { variety: string; qty: number; ready: string | null; sown: string | null; status: string | null }[];
   hives: { name: string; last_inspection: string | null }[];
   harvests: { kg: number }[];
   livestock: { tag: string; current_weight: number | null; target_weight: number | null }[];
@@ -18,6 +20,9 @@ type Props = {
 
 export function DashboardClient({ seedlings, hives, harvests, livestock, sales, expenses }: Props) {
   const { formatAmount } = useCurrency();
+  const [automation] = useState(() =>
+    typeof window !== "undefined" ? getAutomationSettings() : AUTOMATION_DEFAULTS
+  );
   const totalSeedlings = seedlings.reduce((s, x) => s + Number(x.qty || 0), 0);
   const readySoon = seedlings.filter((s) => {
     if (!s.ready) return false;
@@ -26,7 +31,8 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   }).length;
 
   const totalHoney = harvests.reduce((s, h) => s + Number(h.kg || 0), 0);
-  const animalsAtTarget = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight * 0.95).length;
+  const weightThreshold = 1 - automation.livestockWeightBuffer / 100;
+  const animalsAtTarget = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight * weightThreshold).length;
 
   const last30 = sales.filter((s) => daysBetween(s.date, today()) <= 30);
   const last30Sales = last30.reduce((s, x) => s + Number(x.amount_etb || 0), 0);
@@ -45,10 +51,19 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];
 
   seedlings.forEach((s) => {
-    if (!s.ready) return;
-    const d = daysBetween(today(), s.ready);
-    if (d >= 0 && d <= 3) {
-      attention.push({ icon: Sprout, text: `${s.variety} ready in ${d} day${d === 1 ? "" : "s"}`, href: "/seedlings" });
+    // Ready-soon alert
+    if (s.ready) {
+      const d = daysBetween(today(), s.ready);
+      if (d >= 0 && d <= 3) {
+        attention.push({ icon: Sprout, text: `${s.variety} ready in ${d} day${d === 1 ? "" : "s"}`, href: "/seedlings" });
+      }
+    }
+    // Moisture / sprout-check alert
+    if (automation.seedlingMoistureDays > 0 && s.sown && s.status === "Seedling") {
+      const age = daysBetween(s.sown, today());
+      if (age >= 0 && age <= automation.seedlingMoistureDays) {
+        attention.push({ icon: Sprout, text: `Check moisture — ${s.variety} (sown ${age}d ago)`, href: "/seedlings" });
+      }
     }
   });
 
@@ -58,13 +73,13 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
       return;
     }
     const since = daysBetween(h.last_inspection, today());
-    if (since > 14) {
+    if (since > automation.hiveInspectionDays) {
       attention.push({ icon: Hexagon, text: `${h.name} — inspection due (${since}d)`, href: "/hives" });
     }
   });
 
   livestock.forEach((a) => {
-    if (a.current_weight && a.target_weight && a.current_weight >= a.target_weight * 0.95) {
+    if (a.current_weight && a.target_weight && a.current_weight >= a.target_weight * weightThreshold) {
       attention.push({ icon: Beef, text: `${a.tag} near target weight`, href: "/livestock" });
     }
   });

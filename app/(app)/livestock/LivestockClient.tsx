@@ -65,7 +65,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
 
   async function saveAnimal() {
     const errs: Record<string, string> = {};
-    if (!form.tag) errs.tag = "Tag ID is required";
+    if (!form.tag) errs.tag = t.forms.errors.tagRequired;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
@@ -122,14 +122,14 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl text-[#2d3820]">Livestock</h1>
+        <h1 className="font-serif text-3xl text-[#2d3820]">{t.livestock.title}</h1>
         <Btn onClick={openNew}><Plus size={18} /> {t.forms.newAnimal}</Btn>
       </div>
 
       {livestock.length === 0 && (
         <Empty
           icon={Beef}
-          message="No livestock yet. Add each animal to track weight, health, feed, purchase cost, and sale readiness."
+          message={t.livestock.emptyMessage}
           primaryAction={{ label: t.forms.newAnimal, onClick: openNew }}
         />
       )}
@@ -153,7 +153,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
                     </h3>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
                       <span className="inline-flex items-center gap-1"><Weight size={13} /> {a.current_weight ?? "—"} kg → {a.target_weight ?? "—"} kg</span>
-                      <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} kg/day avg</span>
+                      <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} {t.livestock.kgDayAvg}</span>
                     </div>
                   </div>
                   <Btn variant="soft" aria-label={`Log weight for ${a.tag}`} onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
@@ -165,8 +165,8 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
                 <div className="h-full bg-gradient-to-r from-[#6b8c3a] to-[#a0b860] rounded-full transition-all" style={{ width: `${progress}%` }} />
               </div>
               <div className="flex justify-between text-xs text-[#3d4a2a]/60 mt-1.5">
-                <span>{progress.toFixed(0)}% to target</span>
-                <span>+{gain.toFixed(1)} kg in {days}d</span>
+                <span>{progress.toFixed(0)}{t.livestock.toTarget}</span>
+                <span>{t.livestock.kgIn(gain.toFixed(1), days)}</span>
               </div>
             </Card>
           );
@@ -174,32 +174,32 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       </div>
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newAnimal : t.forms.editAnimal}>
-        <Field label="Photo">
+        <Field label={t.forms.photo}>
           <PhotoUpload farmId={farmId} entity="livestock" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Animal type">
+        <Field label={t.livestock.animalType}>
           <Select value={form.breed ?? "Ox"} onChange={(e) => f("breed", e.target.value)}>
-            <option>Ox</option>
-            <option>Cow</option>
-            <option>Sheep</option>
-            <option>Goat</option>
-            <option>Other</option>
+            <option value="Ox">{t.livestock.animalOx}</option>
+            <option value="Cow">{t.livestock.animalCow}</option>
+            <option value="Sheep">{t.livestock.animalSheep}</option>
+            <option value="Goat">{t.livestock.animalGoat}</option>
+            <option value="Other">{t.livestock.animalOther}</option>
           </Select>
         </Field>
-        <Field label="Name or ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="e.g. C-106" maxLength={50} /></Field>
+        <Field label={t.livestock.nameOrId} required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="e.g. C-106" maxLength={50} /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Purchase date"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
-          <Field label="Purchase price (ETB)"><Input type="number" min="0" step="0.01" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
+          <Field label={t.livestock.purchaseDate}><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
+          <Field label={t.livestock.purchasePrice}><Input type="number" min="0" step="0.01" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Estimated weight (kg)"><Input type="number" min="0" step="0.1" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
-          <Field label="Target weight (kg)"><Input type="number" min="1" step="0.1" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
+          <Field label={t.livestock.estimatedWeight}><Input type="number" min="0" step="0.1" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
+          <Field label={t.livestock.targetWeight}><Input type="number" min="1" step="0.1" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
         </div>
-        <Field label="Health status">
+        <Field label={t.livestock.healthStatus}>
           <Select value={form.health_status ?? "Healthy"} onChange={(e) => f("health_status", e.target.value)}>
-            <option>Healthy</option>
-            <option>Under Observation</option>
-            <option>Sick</option>
+            <option value="Healthy">{t.livestock.healthHealthy}</option>
+            <option value="Under Observation">{t.livestock.healthObservation}</option>
+            <option value="Sick">{t.livestock.healthSick}</option>
           </Select>
         </Field>
         <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
@@ -210,9 +210,9 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
         </div>
       </Modal>
 
-      <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={`Log weight — ${weightAnimal?.tag}`}>
-        <Field label="Date"><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
-        <Field label="Weight (kg)"><Input type="number" min="1" step="0.1" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
+      <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={weightAnimal ? t.livestock.logWeightTitle(weightAnimal.tag) : ""}>
+        <Field label={t.forms.date}><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
+        <Field label={t.livestock.weightKg}><Input type="number" min="1" step="0.1" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>
         <Btn onClick={saveWeight} disabled={saving} className="w-full justify-center mt-2"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
       </Modal>
     </div>

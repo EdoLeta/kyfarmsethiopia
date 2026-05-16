@@ -13,7 +13,8 @@ import { useLanguage } from "@/lib/LanguageContext";
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
 type Expense = { id: string; date: string; category: string; item_description: string | null; amount_etb: number; notes: string | null };
 
-const EXPENSE_CATEGORIES = ["Feed", "Seeds & Fertilizer", "Hive Equipment", "Fuel", "Veterinary/Medical", "Utilities/Other"];
+const EXPENSE_CATEGORIES = ["Feed", "Seeds & Fertilizer", "Hive Equipment", "Fuel", "Veterinary/Medical", "Utilities/Other"] as const;
+type ExpCat = typeof EXPENSE_CATEGORIES[number];
 
 const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "", category: "Plants", notes: "" });
 const emptyExp = () => ({ date: today(), category: "Feed", item_description: "", amount_etb: "", notes: "" });
@@ -55,10 +56,28 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
   const isSaleEditing = editing === "new-sale" || sales.some((s) => s.id === editing);
   const isExpEditing = editing === "new-expense" || expenses.some((e) => e.id === editing);
 
+  const expCatLabel = (c: string): string => {
+    if (c === "Feed") return t.sales.expCatFeed;
+    if (c === "Seeds & Fertilizer") return t.sales.expCatSeeds;
+    if (c === "Hive Equipment") return t.sales.expCatHive;
+    if (c === "Fuel") return t.sales.expCatFuel;
+    if (c === "Veterinary/Medical") return t.sales.expCatVet;
+    if (c === "Utilities/Other") return t.sales.expCatUtils;
+    return c;
+  };
+
+  const saleCatLabel = (c: string): string => {
+    if (c === "Plants") return t.sales.catPlants;
+    if (c === "Honey") return t.sales.catHoney;
+    if (c === "Livestock") return t.sales.catLivestock;
+    if (c === "Other") return t.sales.catOther;
+    return c;
+  };
+
   async function saveSale() {
     const errs: Record<string, string> = {};
-    if (!saleForm.amount_etb) errs.amount_etb = "Amount is required";
-    else if (Number(saleForm.amount_etb) < 0) errs.amount_etb = "Amount cannot be negative";
+    if (!saleForm.amount_etb) errs.amount_etb = t.forms.errors.amountRequired;
+    else if (Number(saleForm.amount_etb) < 0) errs.amount_etb = t.forms.errors.amountNegative;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
@@ -94,9 +113,9 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
   async function saveExpense() {
     const errs: Record<string, string> = {};
-    if (!expForm.item_description?.trim()) errs.item_description = "Item description is required";
-    if (!expForm.amount_etb) errs.amount_etb = "Amount is required";
-    else if (Number(expForm.amount_etb) < 0) errs.amount_etb = "Amount cannot be negative";
+    if (!expForm.item_description?.trim()) errs.item_description = t.forms.errors.itemDescriptionRequired;
+    if (!expForm.amount_etb) errs.amount_etb = t.forms.errors.amountRequired;
+    else if (Number(expForm.amount_etb) < 0) errs.amount_etb = t.forms.errors.amountNegative;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
@@ -134,53 +153,53 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
   return (
     <div className="space-y-4">
-      <h1 className="font-serif text-3xl text-[#2d3820]">Sales & Expenses</h1>
+      <h1 className="font-serif text-3xl text-[#2d3820]">{t.sales.title}</h1>
 
       <div className="grid grid-cols-3 gap-2">
         <Card className="!p-3 text-center min-w-0">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Sales</p>
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">{t.sales.salesTab}</p>
           <p className="font-serif text-base sm:text-xl text-[#6b8c3a] truncate">{formatAmount(totalSales)}</p>
         </Card>
         <Card className="!p-3 text-center min-w-0">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Expenses</p>
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">{t.sales.expensesTab}</p>
           <p className="font-serif text-base sm:text-xl text-[#a04030] truncate">{formatAmount(totalExp)}</p>
         </Card>
         <Card className="!p-3 text-center min-w-0">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Net</p>
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">{t.sales.netLabel}</p>
           <p className={`font-serif text-base sm:text-xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatAmount(net)}</p>
         </Card>
       </div>
 
       <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full">
-        {(["sales", "expenses"] as const).map((t) => (
+        {(["sales", "expenses"] as const).map((tabKey) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`flex-1 py-2 rounded-full text-sm font-medium capitalize transition-all ${tab === t ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"}`}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
+            className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${tab === tabKey ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"}`}
           >
-            {t}
+            {tabKey === "sales" ? t.sales.salesTab : t.sales.expensesTab}
           </button>
         ))}
       </div>
 
       <Btn onClick={tab === "sales" ? openNewSale : openNewExp} className="w-full justify-center">
-        <Plus size={18} /> Add {tab === "sales" ? "sale" : "expense"}
+        <Plus size={18} /> {tab === "sales" ? t.sales.addSale : t.sales.addExpense}
       </Btn>
 
       <div className="space-y-2">
         {tab === "sales" && sales.length === 0 && (
           <Empty
             icon={DollarSign}
-            message="No sales recorded yet. Add plant, honey, or livestock sales to track income."
-            primaryAction={{ label: "Add sale", onClick: openNewSale }}
+            message={t.sales.emptyMessage}
+            primaryAction={{ label: t.sales.addSale, onClick: openNewSale }}
           />
         )}
         {tab === "sales" && sales.map((s) => (
           <Card key={s.id} onClick={() => openEditSale(s)} className="!py-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[#2d3820] font-medium">{s.product || s.category || "Sale"}</p>
-                <p className="text-xs text-[#3d4a2a]/60">{s.category ? `${s.category} · ` : ""}{fmtDate(s.date)}</p>
+                <p className="text-[#2d3820] font-medium">{s.product || (s.category ? saleCatLabel(s.category) : t.sales.saleDefault)}</p>
+                <p className="text-xs text-[#3d4a2a]/60">{s.category ? `${saleCatLabel(s.category)} · ` : ""}{fmtDate(s.date)}</p>
               </div>
               <p className="font-serif text-xl text-[#6b8c3a]">{formatAmount(s.amount_etb)}</p>
             </div>
@@ -189,16 +208,16 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
         {tab === "expenses" && expenses.length === 0 && (
           <Empty
             icon={DollarSign}
-            message="No expenses yet. Track feed, containers, supplies, transport, labor, and equipment costs."
-            primaryAction={{ label: "Add expense", onClick: openNewExp }}
+            message={t.sales.emptyExpenseMessage}
+            primaryAction={{ label: t.sales.addExpense, onClick: openNewExp }}
           />
         )}
         {tab === "expenses" && expenses.map((e) => (
           <Card key={e.id} onClick={() => openEditExp(e)} className="!py-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[#2d3820] font-medium">{e.item_description || e.category}</p>
-                <p className="text-xs text-[#3d4a2a]/60">{e.category} · {fmtDate(e.date)}</p>
+                <p className="text-[#2d3820] font-medium">{e.item_description || expCatLabel(e.category)}</p>
+                <p className="text-xs text-[#3d4a2a]/60">{expCatLabel(e.category)} · {fmtDate(e.date)}</p>
               </div>
               <p className="font-serif text-xl text-[#a04030]">-{formatAmount(e.amount_etb)}</p>
             </div>
@@ -208,18 +227,18 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Sale modal */}
       <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? t.forms.recordSale : t.forms.editSale}>
-        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
-        <Field label="Category">
+        <Field label={t.sales.amountLabel(currency)} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label={t.sales.categoryLabel}>
           <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
-            <option>Plants</option>
-            <option>Honey</option>
-            <option>Livestock</option>
-            <option>Other</option>
+            <option value="Plants">{t.sales.catPlants}</option>
+            <option value="Honey">{t.sales.catHoney}</option>
+            <option value="Livestock">{t.sales.catLivestock}</option>
+            <option value="Other">{t.sales.catOther}</option>
           </Select>
         </Field>
-        <Field label="Date"><Input type="date" value={saleForm.date} onChange={(e) => sf("date", e.target.value)} /></Field>
-        <Field label="Related item (optional)"><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder="e.g. Roma tomato seedlings" maxLength={100} /></Field>
-        <Field label="Notes"><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
+        <Field label={t.forms.date}><Input type="date" value={saleForm.date} onChange={(e) => sf("date", e.target.value)} /></Field>
+        <Field label={t.sales.relatedItem}><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder={t.sales.productPlaceholder} maxLength={100} /></Field>
+        <Field label={t.forms.notes}><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder={t.forms.anyNotes} maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveSale} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
@@ -229,15 +248,15 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Expense modal */}
       <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? t.forms.recordExpense : t.forms.editExpense}>
-        <Field label="Category">
+        <Field label={t.sales.categoryLabel}>
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
-            {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{expCatLabel(c)}</option>)}
           </Select>
         </Field>
-        <Field label="Item Description" required error={errors.item_description}><Input value={expForm.item_description} onChange={(e) => ef("item_description", e.target.value)} placeholder="e.g. Chicken feed — 50 kg bag" maxLength={150} /></Field>
-        <Field label="Date"><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
-        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
-        <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
+        <Field label={t.sales.itemDescription} required error={errors.item_description}><Input value={expForm.item_description} onChange={(e) => ef("item_description", e.target.value)} placeholder="e.g. Chicken feed — 50 kg bag" maxLength={150} /></Field>
+        <Field label={t.forms.date}><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
+        <Field label={t.sales.amountLabel(currency)} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label={t.forms.notes}><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder={t.forms.anyNotes} maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveExpense} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>

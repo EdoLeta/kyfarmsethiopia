@@ -30,9 +30,9 @@ const STATUS_FILTERS = ["All", "Seedling", "Rooting", "Ready to sell", "Sold"] a
 type StatusFilter = typeof STATUS_FILTERS[number];
 
 const SORT_OPTIONS = [
-  { value: "ready",  label: "Ready date" },
-  { value: "name",   label: "Name A–Z" },
-  { value: "qty",    label: "Quantity" },
+  { value: "ready",  labelKey: "sortReady" as const },
+  { value: "name",   labelKey: "sortName"  as const },
+  { value: "qty",    labelKey: "sortQty"   as const },
 ] as const;
 type SortOption = typeof SORT_OPTIONS[number]["value"];
 
@@ -62,6 +62,15 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   const router = useRouter();
   const { t } = useLanguage();
 
+  const statusLabel = (s: string) => {
+    if (s === "All") return t.seedlings.filterAll;
+    if (s === "Seedling") return t.seedlings.statusSeedling;
+    if (s === "Rooting") return t.seedlings.statusRooting;
+    if (s === "Ready to sell") return t.seedlings.statusReadyToSell;
+    if (s === "Sold") return t.seedlings.statusSold;
+    return s;
+  };
+
   const openNew = () => { setForm(emptyForm()); setErrors({}); setSelectedPlant(null); setEditing("new"); };
   const openEdit = (s: Seedling) => {
     setForm({ variety: s.variety, qty: s.qty, sown: s.sown, ready: s.ready, location: s.location, notes: s.notes, photo_url: s.photo_url, status: s.status ?? "Seedling" });
@@ -84,8 +93,8 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
 
   async function save() {
     const errs: Record<string, string> = {};
-    if (!form.variety) errs.variety = "Plant variety is required";
-    if (!form.qty) errs.qty = "Quantity is required";
+    if (!form.variety) errs.variety = t.forms.errors.plantVarietyRequired;
+    if (!form.qty) errs.qty = t.forms.errors.quantityRequired;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
@@ -109,7 +118,6 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     close();
   }
 
-  // Filter + sort
   const visible = seedlings
     .filter((s) => filter === "All" || s.status === filter)
     .sort((a, b) => {
@@ -129,12 +137,17 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     return acc;
   }, {});
 
+  const sortLabels: Record<SortOption, string> = {
+    ready: t.forms.readyDate,
+    name: t.seedlings.sortName,
+    qty: t.forms.quantity,
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-[#2d3820]">Plant Batches</h1>
-          <p className="text-sm text-[#3d4a2a]/70 mt-1">For mom — track seedlings, rooted plants, ready-to-sell batches, and sold items.</p>
+          <h1 className="font-serif text-3xl text-[#2d3820]">{t.seedlings.title}</h1>
         </div>
         <Btn onClick={openNew}><Plus size={18} /> {t.forms.addBatch}</Btn>
       </div>
@@ -142,9 +155,9 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
       {seedlings.length === 0 && (
         <Empty
           icon={Leaf}
-          message="No plant batches yet. Add the first batch your mom is growing, then track quantity, status, photos, and readiness for sale."
+          message={t.seedlings.emptyMessage}
           primaryAction={{ label: t.forms.addBatch, onClick: openNew }}
-          secondaryAction={{ label: seeding ? "Loading…" : "Load sample data", onClick: loadSampleData }}
+          secondaryAction={{ label: seeding ? t.seedlings.loadingSampleData : t.seedlings.loadSampleData, onClick: loadSampleData }}
         />
       )}
 
@@ -162,7 +175,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                     : "bg-[#e8dfc8] text-[#3d4a2a]/70 hover:bg-[#dcd0b3]"
                 }`}
               >
-                {s} {counts[s] > 0 && <span className="opacity-60 ml-0.5">{counts[s]}</span>}
+                {statusLabel(s)} {counts[s] > 0 && <span className="opacity-60 ml-0.5">{counts[s]}</span>}
               </button>
             ))}
           </div>
@@ -170,8 +183,8 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           {/* Sort row */}
           <div className="flex items-center justify-between">
             <p className="text-xs text-[#3d4a2a]/50">
-              {visible.length} batch{visible.length !== 1 ? "es" : ""}
-              {filter !== "All" ? ` · ${filter}` : ""}
+              {visible.length} {visible.length !== 1 ? t.seedlings.batches : t.seedlings.batch}
+              {filter !== "All" ? ` · ${statusLabel(filter)}` : ""}
             </p>
             <div className="flex items-center gap-1.5">
               <ArrowUpDown size={12} className="text-[#3d4a2a]/40" />
@@ -181,7 +194,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                 className="text-xs text-[#3d4a2a]/70 bg-transparent border-none focus:outline-none cursor-pointer font-medium"
               >
                 {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{sortLabels[o.value]}</option>
                 ))}
               </select>
             </div>
@@ -190,11 +203,15 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           {/* Card list */}
           <div className="space-y-3">
             {visible.length === 0 && (
-              <p className="text-center text-sm text-[#3d4a2a]/50 py-8">No {filter.toLowerCase()} batches.</p>
+              <p className="text-center text-sm text-[#3d4a2a]/50 py-8">{t.seedlings.emptyFilter(statusLabel(filter))}</p>
             )}
             {visible.map((s) => {
               const days = s.ready ? daysBetween(today(), s.ready) : null;
-              const readyLabel = days === null ? "No date" : days < 0 ? "Overdue" : days === 0 ? "Ready today" : `${days}d to ready`;
+              const readyLabel = days === null
+                ? t.seedlings.noDate
+                : days < 0 ? t.seedlings.overdue
+                : days === 0 ? t.seedlings.readyToday
+                : t.seedlings.daysToReady(days);
               const isReady = days !== null && days <= 7;
               return (
                 <Card key={s.id} onClick={() => setPreview(s)}>
@@ -206,11 +223,11 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
                         <span className={`text-xs px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${STATUS_COLORS[s.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                          {s.status}
+                          {statusLabel(s.status)}
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
-                        <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} plants</span>
+                        <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} {t.seedlings.plants}</span>
                         {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> {fmtDate(s.sown)}</span>}
                         {s.ready && (
                           <span className={`inline-flex items-center gap-1 ${isReady ? "text-[#6b8c3a] font-medium" : ""}`}>
@@ -229,12 +246,12 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           {/* Dev tool */}
           <div className="flex items-center gap-2 pt-2 border-t border-[#3d4a2a]/10">
             <FlaskConical size={13} className="text-[#3d4a2a]/30" />
-            <p className="text-xs text-[#3d4a2a]/40 flex-1">Sample data loaded for demo</p>
+            <p className="text-xs text-[#3d4a2a]/40 flex-1">{t.seedlings.sampleDataLoaded}</p>
             <button
               onClick={async () => { await fetch("/api/seed-plants", { method: "DELETE" }); router.refresh(); }}
               className="text-xs text-[#a04030]/60 hover:text-[#a04030] transition-colors"
             >
-              Clear sample data
+              {t.seedlings.clearSampleData}
             </button>
           </div>
         </>
@@ -244,7 +261,11 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
       <Modal open={!!preview} onClose={() => setPreview(null)} title={preview?.variety ?? ""}>
         {preview && (() => {
           const days = preview.ready ? daysBetween(today(), preview.ready) : null;
-          const readyLabel = days === null ? "No ready date" : days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? "Ready today!" : `Ready in ${days} days`;
+          const readyLabel = days === null
+            ? t.seedlings.noReadyDate
+            : days < 0 ? t.seedlings.daysOverdue(Math.abs(days))
+            : days === 0 ? t.seedlings.readyToday
+            : t.seedlings.readyInDays(days);
           const isReady = days !== null && days <= 7;
           return (
             <div className="space-y-4">
@@ -252,10 +273,9 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                 <img src={preview.photo_url} alt="" className="w-full h-48 object-cover rounded-2xl" />
               )}
 
-              {/* Status + ready badge row */}
               <div className="flex items-center gap-2">
                 <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${STATUS_COLORS[preview.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                  {preview.status}
+                  {statusLabel(preview.status)}
                 </span>
                 {preview.ready && (
                   <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
@@ -264,37 +284,35 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                 )}
               </div>
 
-              {/* Key stats */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">Quantity</p>
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">{t.forms.quantity}</p>
                   <p className="font-serif text-2xl text-[#2d3820]">{preview.qty}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">plants</p>
+                  <p className="text-xs text-[#3d4a2a]/60">{t.seedlings.plants}</p>
                 </div>
                 <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">Days left</p>
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">{t.seedlings.daysLeft}</p>
                   <p className="font-serif text-2xl text-[#2d3820]">{days !== null ? Math.max(0, days) : "—"}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">to ready date</p>
+                  <p className="text-xs text-[#3d4a2a]/60">{t.seedlings.toReadyDate}</p>
                 </div>
               </div>
 
-              {/* Dates */}
               <div className="space-y-2">
                 {preview.sown && (
                   <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Calendar size={14} /> Sown</span>
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Calendar size={14} /> {t.seedlings.sownLabel}</span>
                     <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.sown)}</span>
                   </div>
                 )}
                 {preview.ready && (
                   <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Clock size={14} /> Ready</span>
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Clock size={14} /> {t.seedlings.readyLabel}</span>
                     <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.ready)}</span>
                   </div>
                 )}
                 {preview.location && (
                   <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><MapPin size={14} /> Location</span>
+                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><MapPin size={14} /> {t.forms.location}</span>
                     <span className="text-sm font-medium text-[#2d3820]">{preview.location}</span>
                   </div>
                 )}
@@ -302,13 +320,13 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
 
               {preview.notes && (
                 <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1.5">Notes</p>
+                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1.5">{t.forms.notes}</p>
                   <p className="text-sm text-[#2d3820] leading-relaxed">{preview.notes}</p>
                 </div>
               )}
 
               <Btn onClick={() => openEdit(preview)} className="w-full justify-center mt-2">
-                <Pencil size={16} /> Edit batch
+                <Pencil size={16} /> {t.seedlings.editBatch}
               </Btn>
             </div>
           );
@@ -316,10 +334,10 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
       </Modal>
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newSeedlingBatch : t.forms.editSeedlingBatch}>
-        <Field label="Photo">
+        <Field label={t.forms.photo}>
           <PhotoUpload farmId={farmId} entity="seedlings" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label={t.forms.plantVariety} required error={errors.variety}>
+        <Field label={t.seedlings.plantOrBatchName} required error={errors.variety}>
           <PlantCombobox
             value={form.variety}
             onPlantSelect={(plant, name) => {
@@ -332,19 +350,19 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         {selectedPlant && (
           <div className="flex items-center gap-2 -mt-1 mb-1 px-1">
             <span className="text-xs text-[#6b8c3a] bg-[#e8f0d8] px-2.5 py-1 rounded-full">
-              🌱 Matures in {selectedPlant.daysToMature} days — ready date auto-set
+              {t.seedlings.maturesTooltip(selectedPlant.daysToMature)}
             </span>
           </div>
         )}
         <Field label={t.forms.quantity} required error={errors.qty}>
           <Input type="number" min="1" step="1" value={form.qty || ""} onChange={(e) => f("qty", Number(e.target.value))} placeholder="48" />
         </Field>
-        <Field label="Status">
+        <Field label={t.forms.status}>
           <Select value={form.status} onChange={(e) => f("status", e.target.value)}>
-            <option>Seedling</option>
-            <option>Rooting</option>
-            <option>Ready to sell</option>
-            <option>Sold</option>
+            <option value="Seedling">{t.seedlings.statusSeedling}</option>
+            <option value="Rooting">{t.seedlings.statusRooting}</option>
+            <option value="Ready to sell">{t.seedlings.statusReadyToSell}</option>
+            <option value="Sold">{t.seedlings.statusSold}</option>
           </Select>
         </Field>
         <Field label={t.forms.sownDate}>
@@ -359,7 +377,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         </Field>
         <Field label={t.forms.readyDate}><Input type="date" value={form.ready ?? ""} onChange={(e) => f("ready", e.target.value)} /></Field>
         <Field label={t.forms.notes}>
-          <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder="Anything to remember..." maxLength={500} />
+          <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder={t.seedlings.anyNotes} maxLength={500} />
         </Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

@@ -97,20 +97,20 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
-      alert("Export failed. Please try again.");
+      alert(t.settings.exportFailed);
     }
     setExporting(false);
   }
 
   async function handleImportFile(file: File) {
-    if (!confirm("This will add all records from the backup file to your current farm data. Continue?")) return;
+    if (!confirm(t.settings.importConfirmation)) return;
     let backup: BackupFile;
     try {
       const text = await file.text();
       backup = JSON.parse(text) as BackupFile;
       if (!backup.version || !backup.tables) throw new Error("invalid");
     } catch {
-      alert("This doesn't look like a valid KY Farms backup file. Please check the file and try again.");
+      alert(t.settings.invalidBackupFile);
       return;
     }
 
@@ -137,17 +137,17 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
       window.location.reload();
     } catch {
-      alert("Import failed partway through. Some data may have been restored. Please check your records.");
+      alert(t.settings.importFailed);
       setImporting(false);
     }
   }
 
   const rateLabel = rate
-    ? `1 USD = ${rate.toFixed(2)} ETB`
-    : rateLoading ? "Fetching rate…" : "Rate unavailable";
+    ? t.settings.exchangeRate(rate.toFixed(2))
+    : rateLoading ? t.settings.fetchingRate : t.settings.rateUnavailable;
 
   const rateAge = rateUpdatedAt
-    ? `Updated ${rateUpdatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+    ? t.settings.rateUpdatedAt(rateUpdatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
     : null;
 
   return (
@@ -166,7 +166,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Edo"
+            placeholder={t.settings.nameExample}
             maxLength={60}
           />
         </Field>
@@ -183,7 +183,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                   currency === c ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"
                 }`}
               >
-                {c === "ETB" ? "ETB — Birr" : "USD — Dollar"}
+                {c === "ETB" ? t.settings.currencyEth : t.settings.currencyUsd}
               </button>
             ))}
           </div>
@@ -219,8 +219,8 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
           <div className="rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">Hive inspection interval</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Warn if a hive hasn't been checked</p>
+                <p className="text-sm text-[#2d3820] font-medium">{t.settings.hiveInspectionLabel}</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.hiveInspectionDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
@@ -229,14 +229,14 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                   onChange={(e) => af("hiveInspectionDays", e.target.value)}
                   className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">days</span>
+                <span className="text-xs text-[#3d4a2a]/60">{t.settings.daysUnit}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">Sprout moisture reminder</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Check moisture after sowing (0 = off)</p>
+                <p className="text-sm text-[#2d3820] font-medium">{t.settings.seedlingMoistureLabel}</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.seedlingMoistureDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
@@ -245,14 +245,14 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                   onChange={(e) => af("seedlingMoistureDays", e.target.value)}
                   className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">days</span>
+                <span className="text-xs text-[#3d4a2a]/60">{t.settings.daysUnit}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">Near-target weight buffer</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">Flag animals within this % of goal</p>
+                <p className="text-sm text-[#2d3820] font-medium">{t.settings.weightBufferLabel}</p>
+                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.weightBufferDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
@@ -261,7 +261,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                   onChange={(e) => af("livestockWeightBuffer", e.target.value)}
                   className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">%</span>
+                <span className="text-xs text-[#3d4a2a]/60">{t.settings.percentUnit}</span>
               </div>
             </div>
           </div>
@@ -285,7 +285,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                 className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50 border-b border-[#3d4a2a]/10"
               >
                 <Download size={16} className="text-[#6b8c3a] flex-shrink-0" />
-                <span className="flex-1 text-left">{exporting ? "Preparing export…" : t.settings.exportFarmData}</span>
+                <span className="flex-1 text-left">{exporting ? t.settings.preparingExport : t.settings.exportFarmData}</span>
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
@@ -293,11 +293,11 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
                 className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50"
               >
                 <FolderOpen size={16} className="text-[#6b8c3a] flex-shrink-0" />
-                <span className="flex-1 text-left">{importing ? "Restoring data…" : t.settings.importBackupFile}</span>
+                <span className="flex-1 text-left">{importing ? t.settings.restoringData : t.settings.importBackupFile}</span>
               </button>
               <div className="flex items-center gap-1.5 px-4 py-2.5 border-t border-[#3d4a2a]/10">
                 <HardDrive size={11} className="text-[#3d4a2a]/40 flex-shrink-0" />
-                <p className="text-[11px] text-[#3d4a2a]/50">Farm data is stored securely in the cloud and backed up on export.</p>
+                <p className="text-[11px] text-[#3d4a2a]/50">{t.settings.dataStorageNote}</p>
               </div>
             </div>
           )}

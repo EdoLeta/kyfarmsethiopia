@@ -51,6 +51,7 @@ async function fetchWeather(lat: number, lon: number): Promise<WeatherData> {
 }
 
 export function WeatherWidget() {
+  const { t } = useLanguage();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -105,15 +106,14 @@ export function WeatherWidget() {
   if (error || !weather) {
     return (
       <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center justify-between">
-        <span className="text-sm text-[#3d4a2a]/50">Weather unavailable</span>
+        <span className="text-sm text-[#3d4a2a]/50">{t.weather.unavailable}</span>
         <button onClick={() => load(true)} className="text-xs text-[#6b8c3a] font-medium flex items-center gap-1">
-          <RefreshCw size={12} /> Retry
+          <RefreshCw size={12} /> {t.weather.retry}
         </button>
       </div>
     );
   }
 
-  const { t } = useLanguage();
   const { emoji, label } = weatherInfo(weather.weatherCode, t.weather);
   const ageMin = Math.round((Date.now() - weather.fetchedAt) / 60000);
 
@@ -129,7 +129,7 @@ export function WeatherWidget() {
         </div>
         <button
           onClick={() => load(true)}
-          aria-label="Refresh weather"
+          aria-label={t.weather.refreshWeather}
           className="p-1.5 rounded-full hover:bg-[#3d4a2a]/10 transition-colors text-[#3d4a2a]/30"
         >
           <RefreshCw size={13} />

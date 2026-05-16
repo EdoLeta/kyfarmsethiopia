@@ -57,7 +57,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
 
   async function saveHive() {
     const errs: Record<string, string> = {};
-    if (!form.name) errs.name = "Hive name is required";
+    if (!form.name) errs.name = t.forms.errors.hiveNameRequired;
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     if (editing === "new") {
@@ -109,21 +109,23 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
     if (!h.last_inspection) return latest;
     return !latest || h.last_inspection > latest ? h.last_inspection : latest;
   }, null);
-  const lastInspectionText = lastInspectedDate
-    ? `Last inspection: ${daysBetween(lastInspectedDate, today())}d ago`
-    : "No inspections yet";
+
+  const daysSinceInspection = lastInspectedDate ? daysBetween(lastInspectedDate, today()) : null;
+  const lastInspectionText = daysSinceInspection !== null
+    ? t.hives.lastInspectionDays(daysSinceInspection)
+    : t.hives.noInspections;
 
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-[#2d3820]">Hives & Honey</h1>
+          <h1 className="font-serif text-3xl text-[#2d3820]">{t.hives.title}</h1>
           <div className="flex flex-wrap gap-1.5 mt-2">
             <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
-              {hives.length} active hive{hives.length !== 1 ? "s" : ""}
+              {hives.length} {hives.length !== 1 ? t.hives.activeHives : t.hives.activeHive}
             </span>
             <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
-              {totalKg.toFixed(1)} kg harvested
+              {totalKg.toFixed(1)} {t.hives.kgHarvested}
             </span>
             <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
               {lastInspectionText}
@@ -141,14 +143,14 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       {hives.length === 0 && (
         <Empty
           icon={Hexagon}
-          message="No hives yet. Add your first hive to track inspections, condition, notes, photos, and honey harvests over time."
+          message={t.hives.emptyMessage}
           primaryAction={{ label: t.forms.newHive, onClick: () => { setForm(emptyHive()); setEditing("new"); } }}
         />
       )}
 
       {hives.length > 0 && (
       <div>
-        <h2 className="font-serif text-xl text-[#2d3820] mb-3">Hives</h2>
+        <h2 className="font-serif text-xl text-[#2d3820] mb-3">{t.hives.hivesSection}</h2>
         <div className="space-y-3">
         {hives.map((h) => {
           const since = h.last_inspection ? daysBetween(h.last_inspection, today()) : null;
@@ -164,13 +166,13 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
                     <h3 className="font-serif text-xl text-[#2d3820]">{h.name}</h3>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
                       {h.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {h.location}</span>}
-                      {h.queen_age && <span>Queen: {h.queen_age}</span>}
-                      <span>Health: {h.health}</span>
+                      {h.queen_age && <span>{t.hives.queenLabel(h.queen_age)}</span>}
+                      <span>{t.hives.healthLabel(h.health)}</span>
                     </div>
                     {h.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{h.notes}&rdquo;</p>}
                   </div>
                   <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${overdue ? "bg-[#a04030] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
-                    {since !== null ? `Last: ${since}d ago` : "Not inspected"}
+                    {since !== null ? t.hives.lastDaysAgo(since) : t.hives.notInspected}
                   </div>
                 </div>
               </div>
@@ -183,13 +185,13 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
 
       {harvests.length > 0 && (
         <div className="pt-2">
-          <h2 className="font-serif text-xl text-[#2d3820] mb-3">Recent harvests</h2>
+          <h2 className="font-serif text-xl text-[#2d3820] mb-3">{t.hives.recentHarvests}</h2>
           <div className="space-y-2">
             {harvests.map((h) => (
               <Card key={h.id} className="!py-3 flex items-center justify-between text-sm">
                 <div>
-                  <p className="text-[#2d3820] font-medium">{h.kg} kg · {h.jars ?? 0} jars</p>
-                  <p className="text-xs text-[#3d4a2a]/60">{h.hive_name} · {fmtDate(h.date)}{h.batch_code ? ` · Batch ${h.batch_code}` : ""}</p>
+                  <p className="text-[#2d3820] font-medium">{h.kg} kg · {h.jars ?? 0} {t.hives.jars}</p>
+                  <p className="text-xs text-[#3d4a2a]/60">{h.hive_name} · {fmtDate(h.date)}{h.batch_code ? ` · ${t.hives.batchLabel} ${h.batch_code}` : ""}</p>
                 </div>
               </Card>
             ))}
@@ -198,16 +200,19 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       )}
 
       <Modal open={!!editing} onClose={close} title={editing === "new" ? t.forms.newHive : t.forms.editHive}>
-        <Field label="Photo">
+        <Field label={t.forms.photo}>
           <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Hive name or ID" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" maxLength={80} /></Field>
-        <Field label="Status">
+        <Field label={t.hives.hiveName} required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" maxLength={80} /></Field>
+        <Field label={t.forms.status}>
           <Select value={form.health} onChange={(e) => f("health", e.target.value)}>
-            <option>Strong</option><option>Good</option><option>Weak</option><option>Concerned</option>
+            <option value="Strong">{t.hives.statusStrong}</option>
+            <option value="Good">{t.hives.statusGood}</option>
+            <option value="Weak">{t.hives.statusWeak}</option>
+            <option value="Concerned">{t.hives.statusConcerned}</option>
           </Select>
         </Field>
-        <Field label="Last inspection"><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
+        <Field label={t.hives.lastInspectionField}><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
         <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
@@ -217,15 +222,15 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       </Modal>
 
       <Modal open={harvestOpen} onClose={() => setHarvestOpen(false)} title={t.forms.logHoneyHarvest}>
-        <Field label="Date"><Input type="date" value={harvestForm.date} onChange={(e) => hf("date", e.target.value)} /></Field>
-        <Field label="Hive">
+        <Field label={t.forms.date}><Input type="date" value={harvestForm.date} onChange={(e) => hf("date", e.target.value)} /></Field>
+        <Field label={t.hives.hiveField}>
           <Select value={harvestForm.hive_id} onChange={(e) => hf("hive_id", e.target.value)}>
             {hives.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </Select>
         </Field>
-        <Field label="Amount harvested (kg)"><Input type="number" min="0.1" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
-        <Field label="Notes"><Input value={harvestForm.notes} onChange={(e) => hf("notes", e.target.value)} placeholder="Anything to note…" maxLength={300} /></Field>
-        <Field label="Photo">
+        <Field label={t.hives.amountKg}><Input type="number" min="0.1" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
+        <Field label={t.forms.notes}><Input value={harvestForm.notes} onChange={(e) => hf("notes", e.target.value)} placeholder={t.forms.anyNotes} maxLength={300} /></Field>
+        <Field label={t.forms.photo}>
           <PhotoUpload farmId={farmId} entity="harvests" value={harvestForm.photo_url} onChange={(url) => setHarvestForm((p) => ({ ...p, photo_url: url }))} />
         </Field>
         <Btn onClick={saveHarvest} disabled={saving} className="w-full justify-center mt-4"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>

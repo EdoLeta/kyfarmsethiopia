@@ -11,30 +11,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: membership } = await supabase
     .from("farm_members")
-    .select("farm_id, farms(id, name)")
+    .select("farm_id")
     .eq("user_id", user.id)
     .single();
 
   if (!membership) redirect("/setup");
 
-  const farmRaw = Array.isArray(membership.farms) ? membership.farms[0] : membership.farms;
-  const farm = farmRaw as { id: string; name: string } | null;
+  const userName = (user.user_metadata?.display_name as string | undefined) ?? "";
+  const firstName = userName.split(" ")[0];
 
   return (
     <CurrencyProvider>
     <div className="min-h-dvh">
       <header className="px-5 pt-6 pb-3 max-w-[720px] mx-auto">
         <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.png"
-              alt="KY Farms"
-              className="h-10 w-auto"
-              style={{ mixBlendMode: "multiply" }}
-            />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="KY Farms"
+            className="h-10 w-auto"
+            style={{ mixBlendMode: "multiply" }}
+          />
+          <div className="flex items-center gap-2">
+            {firstName && (
+              <span className="text-sm text-[#3d4a2a]/60 font-medium">{firstName}</span>
+            )}
+            <FarmSettings userName={userName} />
           </div>
-          {farm && <FarmSettings farm={farm} />}
         </div>
       </header>
 

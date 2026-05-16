@@ -1,31 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Field, Input, Modal } from "@/components/ui";
 import { Settings, Check } from "lucide-react";
 import { useCurrency, type Currency } from "@/lib/CurrencyContext";
 
-type Farm = {
-  id: string;
-  name: string;
-};
-
-export function FarmSettings({ farm }: { farm: Farm }) {
+export function FarmSettings({ userName }: { userName: string }) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(farm.name);
+  const [name, setName] = useState(userName);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
   const supabase = createClient();
+  const router = useRouter();
 
   async function save() {
-    if (!name.trim()) return;
     setSaving(true);
-    await supabase.from("farms").update({ name: name.trim() }).eq("id", farm.id);
+    await supabase.auth.updateUser({ data: { display_name: name.trim() } });
     setSaving(false);
     setSaved(true);
-    setTimeout(() => { setSaved(false); setOpen(false); }, 800);
+    setTimeout(() => { setSaved(false); setOpen(false); router.refresh(); }, 800);
   }
 
   const rateLabel = rate
@@ -40,19 +36,19 @@ export function FarmSettings({ farm }: { farm: Farm }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        aria-label="Farm settings"
+        aria-label="Settings"
         className="p-2 rounded-full hover:bg-[#3d4a2a]/10 transition-colors text-[#3d4a2a]/50"
       >
         <Settings size={18} />
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Settings">
-        <Field label="Farm name">
+        <Field label="Your name">
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="KY Farms"
-            maxLength={80}
+            placeholder="e.g. Edo"
+            maxLength={60}
           />
         </Field>
 
@@ -79,8 +75,8 @@ export function FarmSettings({ farm }: { farm: Farm }) {
           )}
         </div>
 
-        <div className="mb-4 space-y-2">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium">App info</p>
+        <div className="mb-4">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">App info</p>
           <div className="rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
             <div className="flex justify-between items-center px-4 py-3 text-sm">
               <span className="text-[#3d4a2a]/60">Weight unit</span>
@@ -93,7 +89,7 @@ export function FarmSettings({ farm }: { farm: Farm }) {
           </div>
         </div>
 
-        <Btn onClick={save} disabled={saving || !name.trim()} className="w-full justify-center">
+        <Btn onClick={save} disabled={saving} className="w-full justify-center">
           <Check size={18} /> {saved ? "Saved!" : saving ? "Saving…" : "Save"}
         </Btn>
       </Modal>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { FarmSettings } from "@/components/FarmSettings";
 import { CurrencyProvider } from "@/lib/CurrencyContext";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <CurrencyProvider>
     <div className="min-h-dvh">
+      <OfflineBanner />
       <header className="px-5 pt-6 pb-3 max-w-[720px] mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">

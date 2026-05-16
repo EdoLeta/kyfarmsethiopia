@@ -70,7 +70,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#3d4a2a]/60 mb-1">Today · {dateStr}</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-[#3d4a2a]/60 mb-1">{dateStr}</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#2d3820] leading-tight">
           Today at <em className="text-[#6b8c3a]">KY Farms</em>
         </h1>

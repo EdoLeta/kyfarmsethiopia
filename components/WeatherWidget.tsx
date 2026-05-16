@@ -16,8 +16,8 @@ type WeatherData = {
 
 const CACHE_KEY = "ky-farms-weather";
 const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
-const DEFAULT_LAT = 9.03;
-const DEFAULT_LON = 38.74; // Addis Ababa fallback
+const DEFAULT_LAT = 8.75;
+const DEFAULT_LON = 38.98; // Bishoftu / Debre Zeit fallback
 
 function weatherInfo(code: number): { emoji: string; label: string } {
   if (code === 0)          return { emoji: "☀️",  label: "Clear sky" };

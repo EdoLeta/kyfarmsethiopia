@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Field, Input, Modal } from "@/components/ui";
-import { Settings, Check } from "lucide-react";
+import { Settings, Check, LogOut } from "lucide-react";
 import { useCurrency, type Currency } from "@/lib/CurrencyContext";
 
-export function FarmSettings({ userName }: { userName: string }) {
+export function FarmSettings({ userName, farmId, farmName }: { userName: string; farmId: string; farmName: string }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(userName);
+  const [farm, setFarm] = useState(farmName);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
@@ -18,10 +19,18 @@ export function FarmSettings({ userName }: { userName: string }) {
 
   async function save() {
     setSaving(true);
-    await supabase.auth.updateUser({ data: { display_name: name.trim() } });
+    await Promise.all([
+      supabase.auth.updateUser({ data: { display_name: name.trim() } }),
+      farm.trim() && supabase.from("farms").update({ name: farm.trim() }).eq("id", farmId),
+    ]);
     setSaving(false);
     setSaved(true);
     setTimeout(() => { setSaved(false); setOpen(false); router.refresh(); }, 800);
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    router.push("/login");
   }
 
   const rateLabel = rate
@@ -75,23 +84,25 @@ export function FarmSettings({ userName }: { userName: string }) {
           )}
         </div>
 
-        <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">App info</p>
-          <div className="rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
-            <div className="flex justify-between items-center px-4 py-3 text-sm">
-              <span className="text-[#3d4a2a]/60">Weight unit</span>
-              <span className="text-[#2d3820] font-medium">Kilograms (kg)</span>
-            </div>
-            <div className="flex justify-between items-center px-4 py-3 text-sm">
-              <span className="text-[#3d4a2a]/60">Members</span>
-              <span className="text-[#2d3820] font-medium">4 (family)</span>
-            </div>
-          </div>
-        </div>
+        <Field label="Farm name">
+          <Input
+            value={farm}
+            onChange={(e) => setFarm(e.target.value)}
+            placeholder="e.g. KY Farms"
+            maxLength={60}
+          />
+        </Field>
 
         <Btn onClick={save} disabled={saving} className="w-full justify-center">
           <Check size={18} /> {saved ? "Saved!" : saving ? "Saving…" : "Save"}
         </Btn>
+
+        <button
+          onClick={signOut}
+          className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-medium text-[#a04030] hover:bg-[#a04030]/8 transition-colors"
+        >
+          <LogOut size={16} /> Sign out
+        </button>
       </Modal>
     </>
   );

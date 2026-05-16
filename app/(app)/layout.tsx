@@ -11,11 +11,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: membership } = await supabase
     .from("farm_members")
-    .select("farm_id")
+    .select("farm_id, farms(name)")
     .eq("user_id", user.id)
     .single();
 
   if (!membership) redirect("/setup");
+
+  const farmName = (membership.farms as { name: string } | null)?.name ?? "";
 
   const userName = (user.user_metadata?.display_name as string | undefined) ?? "";
   const firstName = userName.split(" ")[0];
@@ -42,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {firstName && (
               <span className="text-sm text-[#3d4a2a]/60 font-medium">{firstName}</span>
             )}
-            <FarmSettings userName={userName} />
+            <FarmSettings userName={userName} farmId={membership.farm_id} farmName={farmName} />
           </div>
         </div>
       </header>

@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (!membership) redirect("/setup");
 
-  const farmName = (membership.farms as { name: string } | null)?.name ?? "";
+  const farmName = (membership.farms as unknown as { name: string } | null)?.name ?? "";
 
   const userName = (user.user_metadata?.display_name as string | undefined) ?? "";
   const firstName = userName.split(" ")[0];

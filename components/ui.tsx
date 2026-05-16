@@ -91,7 +91,7 @@ export function Modal({
             <X size={20} className="text-[#3d4a2a]" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
       </div>
     </div>
   );
@@ -122,11 +122,40 @@ export function Card({
 
 // ─── Empty state ─────────────────────────────────────────────────────────────
 
-export function Empty({ icon: Icon, message }: { icon: React.ElementType; message: string }) {
+interface EmptyProps {
+  icon: React.ElementType;
+  message: string;
+  primaryAction?: { label: string; onClick: () => void };
+  secondaryAction?: { label: string; onClick: () => void };
+}
+
+export function Empty({ icon: Icon, message, primaryAction, secondaryAction }: EmptyProps) {
   return (
-    <Card className="text-center py-12">
-      <Icon size={32} className="mx-auto text-[#6b8c3a]/40 mb-2" />
-      <p className="text-[#3d4a2a]/70">{message}</p>
+    <Card className="text-center py-10 px-6">
+      <div className="w-14 h-14 rounded-full bg-[#e8dfc8] flex items-center justify-center mx-auto mb-4">
+        <Icon size={26} className="text-[#6b8c3a]/70" />
+      </div>
+      <p className="text-[#3d4a2a]/70 text-sm leading-relaxed max-w-xs mx-auto">{message}</p>
+      {(primaryAction || secondaryAction) && (
+        <div className="flex gap-2 justify-center mt-5 flex-wrap">
+          {primaryAction && (
+            <button
+              onClick={primaryAction.onClick}
+              className="px-5 py-2.5 rounded-full bg-[#3d4a2a] text-[#f5efe0] text-sm font-medium hover:bg-[#2d3820] active:scale-95 transition-all"
+            >
+              {primaryAction.label}
+            </button>
+          )}
+          {secondaryAction && (
+            <button
+              onClick={secondaryAction.onClick}
+              className="px-5 py-2.5 rounded-full border border-[#3d4a2a]/25 text-[#3d4a2a] text-sm font-medium hover:bg-[#3d4a2a]/8 active:scale-95 transition-all"
+            >
+              {secondaryAction.label}
+            </button>
+          )}
+        </div>
+      )}
     </Card>
   );
 }

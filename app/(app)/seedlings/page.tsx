@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { SeedlingsClient } from "./SeedlingsClient";
 
-export default async function SeedlingsPage() {
+export default async function SeedlingsPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -17,5 +17,6 @@ export default async function SeedlingsPage() {
     .eq("farm_id", membership!.farm_id)
     .order("ready", { ascending: true });
 
-  return <SeedlingsClient farmId={membership!.farm_id} seedlings={seedlings ?? []} />;
+  const { open } = await searchParams;
+  return <SeedlingsClient farmId={membership!.farm_id} seedlings={seedlings ?? []} autoOpen={open} />;
 }

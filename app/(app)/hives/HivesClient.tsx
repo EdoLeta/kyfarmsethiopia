@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Btn, Card, Field, Input, Modal, Select, Textarea } from "@/components/ui";
+import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/components/ui";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
-import { Plus, MapPin, Check, Trash2 } from "lucide-react";
+import { Plus, MapPin, Check, Trash2, Hexagon } from "lucide-react";
 
 type Hive = {
   id: string;
@@ -27,22 +27,26 @@ type Harvest = {
   kg: number;
   jars: number | null;
   batch_code: string | null;
+  notes: string | null;
+  photo_url: string | null;
 };
 
 const emptyHive = () => ({ name: "", location: "", queen_age: "", last_inspection: today(), health: "Good", notes: "", photo_url: null as string | null });
-const emptyHarvest = (hives: Hive[]) => ({ hive_id: hives[0]?.id ?? "", hive_name: hives[0]?.name ?? "", date: today(), kg: "", jars: "", batch_code: "" });
+const emptyHarvest = (hives: Hive[]) => ({ hive_id: hives[0]?.id ?? "", hive_name: hives[0]?.name ?? "", date: today(), kg: "", notes: "", photo_url: null as string | null });
 
-export function HivesClient({ farmId, hives: initial, harvests: initialHarvests }: { farmId: string; hives: Hive[]; harvests: Harvest[] }) {
+export function HivesClient({ farmId, hives: initial, harvests: initialHarvests, autoOpen }: { farmId: string; hives: Hive[]; harvests: Harvest[]; autoOpen?: string }) {
   const [hives, setHives] = useState(initial);
   const [harvests, setHarvests] = useState(initialHarvests);
   const [editing, setEditing] = useState<string | null>(null);
   const [harvestOpen, setHarvestOpen] = useState(false);
   const [form, setForm] = useState<ReturnType<typeof emptyHive>>(emptyHive());
-  const [harvestForm, setHarvestForm] = useState<{ hive_id: string; hive_name: string; date: string; kg: string; jars: string; batch_code: string }>(emptyHarvest(initial));
+  const [harvestForm, setHarvestForm] = useState<{ hive_id: string; hive_name: string; date: string; kg: string; notes: string; photo_url: string | null }>(emptyHarvest(initial));
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
+
+  useEffect(() => { if (autoOpen === "harvest") setHarvestOpen(true); }, []);
 
   const f = (k: string, v: string | null) => setForm((p) => ({ ...p, [k]: v }));
   const hf = (k: string, v: string) => setHarvestForm((p) => ({ ...p, [k]: v }));
@@ -83,8 +87,8 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
       hive_name: selectedHive?.name ?? harvestForm.hive_name,
       date: harvestForm.date,
       kg: Number(harvestForm.kg),
-      jars: harvestForm.jars ? Number(harvestForm.jars) : null,
-      batch_code: harvestForm.batch_code || null,
+      notes: harvestForm.notes || null,
+      photo_url: harvestForm.photo_url,
     };
     const { data } = await supabase.from("harvests").insert(payload).select().single();
     if (data) setHarvests((p) => [data, ...p]);
@@ -96,20 +100,51 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
 
   const totalKg = harvests.reduce((s, h) => s + Number(h.kg || 0), 0);
 
+  const lastInspectedDate = hives.reduce<string | null>((latest, h) => {
+    if (!h.last_inspection) return latest;
+    return !latest || h.last_inspection > latest ? h.last_inspection : latest;
+  }, null);
+  const lastInspectionText = lastInspectedDate
+    ? `Last inspection: ${daysBetween(lastInspectedDate, today())}d ago`
+    : "No inspections yet";
+
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-3xl text-[#2d3820]">Hives & Honey</h1>
-          <p className="text-sm text-[#3d4a2a]/70 mt-1">{totalKg.toFixed(1)} kg total harvest</p>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+              {hives.length} active hive{hives.length !== 1 ? "s" : ""}
+            </span>
+            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+              {totalKg.toFixed(1)} kg harvested
+            </span>
+            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+              {lastInspectionText}
+            </span>
+          </div>
         </div>
         <div className="flex gap-2 flex-shrink-0">
-          <Btn variant="soft" onClick={() => setHarvestOpen(true)} className="!text-xs !px-3">Log harvest</Btn>
-          <Btn onClick={() => { setForm(emptyHive()); setEditing("new"); }}><Plus size={18} /></Btn>
+          {hives.length > 0 && (
+            <Btn variant="soft" onClick={() => setHarvestOpen(true)} className="!text-xs !px-3">Log harvest</Btn>
+          )}
+          <Btn onClick={() => { setForm(emptyHive()); setEditing("new"); }}><Plus size={18} /> Add hive</Btn>
         </div>
       </div>
 
-      <div className="space-y-3">
+      {hives.length === 0 && (
+        <Empty
+          icon={Hexagon}
+          message="No hives yet. Add your first hive to track inspections, condition, notes, photos, and honey harvests over time."
+          primaryAction={{ label: "Add hive", onClick: () => { setForm(emptyHive()); setEditing("new"); } }}
+        />
+      )}
+
+      {hives.length > 0 && (
+      <div>
+        <h2 className="font-serif text-xl text-[#2d3820] mb-3">Hives</h2>
+        <div className="space-y-3">
         {hives.map((h) => {
           const since = h.last_inspection ? daysBetween(h.last_inspection, today()) : null;
           const overdue = since !== null && since > 14;
@@ -137,7 +172,9 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
             </Card>
           );
         })}
+        </div>
       </div>
+      )}
 
       {harvests.length > 0 && (
         <div className="pt-2">
@@ -159,17 +196,13 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="hives" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Hive name" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
-        <Field label="Location"><Input value={form.location} onChange={(e) => f("location", e.target.value)} /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Queen year"><Input value={form.queen_age} onChange={(e) => f("queen_age", e.target.value)} placeholder="2025" /></Field>
-          <Field label="Last inspection"><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
-        </div>
-        <Field label="Health">
+        <Field label="Hive name or ID" required error={errors.name}><Input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="Hive #3 — Apple Tree" /></Field>
+        <Field label="Status">
           <Select value={form.health} onChange={(e) => f("health", e.target.value)}>
             <option>Strong</option><option>Good</option><option>Weak</option><option>Concerned</option>
           </Select>
         </Field>
+        <Field label="Last inspection"><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
         <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
@@ -185,11 +218,11 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests 
             {hives.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </Select>
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Kilograms"><Input type="number" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
-          <Field label="Jars filled"><Input type="number" value={harvestForm.jars} onChange={(e) => hf("jars", e.target.value)} /></Field>
-        </div>
-        <Field label="Batch code"><Input value={harvestForm.batch_code} onChange={(e) => hf("batch_code", e.target.value)} placeholder="B2026-02" /></Field>
+        <Field label="Amount harvested (kg)"><Input type="number" step="0.1" value={harvestForm.kg} onChange={(e) => hf("kg", e.target.value)} /></Field>
+        <Field label="Notes"><Input value={harvestForm.notes} onChange={(e) => hf("notes", e.target.value)} placeholder="Anything to note…" /></Field>
+        <Field label="Photo">
+          <PhotoUpload farmId={farmId} entity="harvests" value={harvestForm.photo_url} onChange={(url) => setHarvestForm((p) => ({ ...p, photo_url: url }))} />
+        </Field>
         <Btn onClick={saveHarvest} disabled={saving} className="w-full justify-center mt-4"><Check size={18} /> {saving ? "Saving…" : "Save harvest"}</Btn>
       </Modal>
     </div>

@@ -25,7 +25,7 @@ export function BottomNav() {
               key={href}
               href={href}
               className={`flex flex-col items-center gap-1 py-2 px-3 rounded-2xl transition-all active:scale-90 active:opacity-60 select-none ${
-                active ? "text-[#3d4a2a]" : "text-[#3d4a2a]/40"
+                active ? "text-[#3d4a2a]" : "text-[#3d4a2a]/60"
               }`}
             >
               <div className={`p-1.5 rounded-xl transition-all ${active ? "bg-[#3d4a2a]/10" : ""}`}>

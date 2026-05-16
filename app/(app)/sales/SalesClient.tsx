@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Btn, Card, Field, Input, Modal, Select } from "@/components/ui";
+import { Btn, Card, Empty, Field, Input, Modal, Select } from "@/components/ui";
 import { today, fmtDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/currency";
-import { Plus, Check, Trash2 } from "lucide-react";
+import { Plus, Check, Trash2, DollarSign } from "lucide-react";
 
-type Sale = { id: string; date: string; product: string; qty: number | null; amount_etb: number; customer: string | null };
+type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
 type Expense = { id: string; date: string; category: string; amount_etb: number; notes: string | null };
 
-const EXPENSE_CATEGORIES = ["Feed", "Seeds", "Jars & supplies", "Medication", "Equipment", "Other"];
+const EXPENSE_CATEGORIES = ["Feed", "Containers", "Supplies", "Transport", "Labor", "Equipment", "Other"];
 
-const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "" });
+const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "", category: "Plants", notes: "" });
 const emptyExp = () => ({ date: today(), category: "Feed", amount_etb: "", notes: "" });
 
-export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { farmId: string; sales: Sale[]; expenses: Expense[] }) {
+export function SalesClient({ farmId, sales: initial, expenses: initialExp, autoOpen }: { farmId: string; sales: Sale[]; expenses: Expense[]; autoOpen?: string }) {
   const [sales, setSales] = useState(initial);
   const [expenses, setExpenses] = useState(initialExp);
   const [tab, setTab] = useState<"sales" | "expenses">("sales");
@@ -28,6 +28,8 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
   const supabase = createClient();
   const router = useRouter();
 
+  useEffect(() => { if (autoOpen === "new") openNewSale(); }, []);
+
   const sf = (k: string, v: string) => setSaleForm((p) => ({ ...p, [k]: v }));
   const ef = (k: string, v: string) => setExpForm((p) => ({ ...p, [k]: v }));
   const close = () => { setEditing(null); setErrors({}); };
@@ -36,7 +38,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
   const openNewExp = () => { setExpForm(emptyExp()); setErrors({}); setEditing("new-expense"); };
 
   const openEditSale = (s: Sale) => {
-    setSaleForm({ date: s.date, product: s.product, qty: String(s.qty ?? ""), amount_etb: String(s.amount_etb), customer: s.customer ?? "" });
+    setSaleForm({ date: s.date, product: s.product ?? "", qty: String(s.qty ?? ""), amount_etb: String(s.amount_etb), customer: s.customer ?? "", category: s.category ?? "Plants", notes: s.notes ?? "" });
     setErrors({});
     setEditing(s.id);
   };
@@ -51,16 +53,17 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
 
   async function saveSale() {
     const errs: Record<string, string> = {};
-    if (!saleForm.product) errs.product = "Product is required";
     if (!saleForm.amount_etb) errs.amount_etb = "Amount is required";
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setSaving(true);
     const payload = {
       date: saleForm.date,
-      product: saleForm.product,
+      product: saleForm.product || null,
       qty: saleForm.qty ? Number(saleForm.qty) : null,
       amount_etb: Number(saleForm.amount_etb),
       customer: saleForm.customer || null,
+      category: saleForm.category || null,
+      notes: saleForm.notes || null,
     };
     if (editing === "new-sale") {
       const { data, error } = await supabase.from("sales").insert({ ...payload, farm_id: farmId }).select().single();
@@ -123,11 +126,11 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
 
       <div className="grid grid-cols-3 gap-2">
         <Card className="!p-3 text-center">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">In</p>
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Sales</p>
           <p className="font-serif text-lg sm:text-2xl text-[#6b8c3a] truncate">{formatCurrency(totalSales)}</p>
         </Card>
         <Card className="!p-3 text-center">
-          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Out</p>
+          <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60">Expenses</p>
           <p className="font-serif text-lg sm:text-2xl text-[#a04030] truncate">{formatCurrency(totalExp)}</p>
         </Card>
         <Card className="!p-3 text-center">
@@ -153,17 +156,31 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
       </Btn>
 
       <div className="space-y-2">
+        {tab === "sales" && sales.length === 0 && (
+          <Empty
+            icon={DollarSign}
+            message="No sales recorded yet. Add plant, honey, or livestock sales to track income."
+            primaryAction={{ label: "Add sale", onClick: openNewSale }}
+          />
+        )}
         {tab === "sales" && sales.map((s) => (
           <Card key={s.id} onClick={() => openEditSale(s)} className="!py-3">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-[#2d3820] font-medium">{s.product}</p>
-                <p className="text-xs text-[#3d4a2a]/60">{s.qty ? `${s.qty} units · ` : ""}{s.customer ? `${s.customer} · ` : ""}{fmtDate(s.date)}</p>
+                <p className="text-[#2d3820] font-medium">{s.product || s.category || "Sale"}</p>
+                <p className="text-xs text-[#3d4a2a]/60">{s.category ? `${s.category} · ` : ""}{fmtDate(s.date)}</p>
               </div>
               <p className="font-serif text-xl text-[#6b8c3a]">{formatCurrency(s.amount_etb)}</p>
             </div>
           </Card>
         ))}
+        {tab === "expenses" && expenses.length === 0 && (
+          <Empty
+            icon={DollarSign}
+            message="No expenses yet. Track feed, containers, supplies, transport, labor, and equipment costs."
+            primaryAction={{ label: "Add expense", onClick: openNewExp }}
+          />
+        )}
         {tab === "expenses" && expenses.map((e) => (
           <Card key={e.id} onClick={() => openEditExp(e)} className="!py-3">
             <div className="flex justify-between items-start">
@@ -179,13 +196,18 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
 
       {/* Sale modal */}
       <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? "Record sale" : "Edit sale"}>
+        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label="Category">
+          <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
+            <option>Plants</option>
+            <option>Honey</option>
+            <option>Livestock</option>
+            <option>Other</option>
+          </Select>
+        </Field>
         <Field label="Date"><Input type="date" value={saleForm.date} onChange={(e) => sf("date", e.target.value)} /></Field>
-        <Field label="Product" required error={errors.product}><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder="Roma tomato seedlings" /></Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Quantity"><Input type="number" value={saleForm.qty} onChange={(e) => sf("qty", e.target.value)} /></Field>
-          <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} /></Field>
-        </div>
-        <Field label="Customer"><Input value={saleForm.customer} onChange={(e) => sf("customer", e.target.value)} /></Field>
+        <Field label="Related item (optional)"><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder="e.g. Roma tomato seedlings" /></Field>
+        <Field label="Notes"><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder="Anything to note…" /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveSale} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>
@@ -195,14 +217,14 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp }: { 
 
       {/* Expense modal */}
       <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? "Record expense" : "Edit expense"}>
-        <Field label="Date"><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
+        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </Select>
         </Field>
-        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} /></Field>
-        <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} /></Field>
+        <Field label="Date"><Input type="date" value={expForm.date} onChange={(e) => ef("date", e.target.value)} /></Field>
+        <Field label="Notes"><Input value={expForm.notes} onChange={(e) => ef("notes", e.target.value)} placeholder="Anything to note…" /></Field>
         {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveExpense} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? "Saving…" : "Save"}</Btn>

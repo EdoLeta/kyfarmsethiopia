@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Btn, Card, Field, Input, Modal, Textarea } from "@/components/ui";
+import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/components/ui";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween } from "@/lib/dates";
-import { Plus, Weight, TrendingUp, Check, Trash2 } from "lucide-react";
+import { Plus, Weight, TrendingUp, Check, Trash2, Beef } from "lucide-react";
 
 type Animal = {
   id: string;
@@ -17,6 +17,7 @@ type Animal = {
   purchase_cost: number | null;
   current_weight: number | null;
   target_weight: number | null;
+  health_status: string | null;
   notes: string | null;
   photo_url: string | null;
 };
@@ -28,9 +29,9 @@ type WeightLog = {
   weight: number;
 };
 
-const emptyAnimal = () => ({ tag: "", breed: "", purchased: today(), purchase_weight: "", purchase_cost: "", current_weight: "", target_weight: "", notes: "", photo_url: null as string | null });
+const emptyAnimal = () => ({ tag: "", breed: "Ox", purchased: today(), purchase_weight: "", purchase_cost: "", current_weight: "", target_weight: "", health_status: "Healthy", notes: "", photo_url: null as string | null });
 
-export function LivestockClient({ farmId, livestock: initial, weightLogs: initialLogs }: { farmId: string; livestock: Animal[]; weightLogs: WeightLog[] }) {
+export function LivestockClient({ farmId, livestock: initial, weightLogs: initialLogs, autoOpen }: { farmId: string; livestock: Animal[]; weightLogs: WeightLog[]; autoOpen?: string }) {
   const [livestock, setLivestock] = useState(initial);
   const [weightLogs, setWeightLogs] = useState(initialLogs);
   const [editing, setEditing] = useState<string | null>(null);
@@ -47,12 +48,14 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
 
   function openNew() { setForm(emptyAnimal()); setErrors({}); setEditing("new"); }
 
+  useEffect(() => { if (autoOpen === "new") openNew(); }, []);
+
   function openEdit(a: Animal) {
     setForm({
-      tag: a.tag, breed: a.breed ?? "", purchased: a.purchased ?? today(),
+      tag: a.tag, breed: a.breed ?? "Ox", purchased: a.purchased ?? today(),
       purchase_weight: String(a.purchase_weight ?? ""), purchase_cost: String(a.purchase_cost ?? ""),
       current_weight: String(a.current_weight ?? ""), target_weight: String(a.target_weight ?? ""),
-      notes: a.notes ?? "", photo_url: a.photo_url,
+      health_status: a.health_status ?? "Healthy", notes: a.notes ?? "", photo_url: a.photo_url,
     });
     setEditing(a.id);
   }
@@ -68,6 +71,7 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
       purchase_cost: form.purchase_cost ? Number(form.purchase_cost) : null,
       current_weight: form.current_weight ? Number(form.current_weight) : null,
       target_weight: form.target_weight ? Number(form.target_weight) : null,
+      health_status: form.health_status || null,
       notes: form.notes || null,
       photo_url: form.photo_url,
     };
@@ -113,8 +117,16 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl text-[#2d3820]">Livestock</h1>
-        <Btn onClick={openNew}><Plus size={18} /> Add</Btn>
+        <Btn onClick={openNew}><Plus size={18} /> Add animal</Btn>
       </div>
+
+      {livestock.length === 0 && (
+        <Empty
+          icon={Beef}
+          message="No livestock yet. Add each animal to track weight, health, feed, purchase cost, and sale readiness."
+          primaryAction={{ label: "Add animal", onClick: openNew }}
+        />
+      )}
 
       <div className="space-y-3">
         {livestock.map((a) => {
@@ -159,17 +171,31 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
         <Field label="Photo">
           <PhotoUpload farmId={farmId} entity="livestock" value={form.photo_url} onChange={(url) => f("photo_url", url)} />
         </Field>
-        <Field label="Tag ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="C-106" /></Field>
-        <Field label="Breed / type"><Input value={form.breed} onChange={(e) => f("breed", e.target.value)} placeholder="Angus steer" /></Field>
+        <Field label="Animal type">
+          <Select value={form.breed ?? "Ox"} onChange={(e) => f("breed", e.target.value)}>
+            <option>Ox</option>
+            <option>Cow</option>
+            <option>Sheep</option>
+            <option>Goat</option>
+            <option>Other</option>
+          </Select>
+        </Field>
+        <Field label="Name or ID" required error={errors.tag}><Input value={form.tag} onChange={(e) => f("tag", e.target.value)} placeholder="e.g. C-106" /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Purchased"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
-          <Field label="Purchase cost (ETB)"><Input type="number" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
+          <Field label="Purchase date"><Input type="date" value={form.purchased} onChange={(e) => f("purchased", e.target.value)} /></Field>
+          <Field label="Purchase price (ETB)"><Input type="number" value={form.purchase_cost} onChange={(e) => f("purchase_cost", e.target.value)} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Start weight (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
-          <Field label="Current (kg)"><Input type="number" value={form.current_weight} onChange={(e) => f("current_weight", e.target.value)} /></Field>
+          <Field label="Estimated weight (kg)"><Input type="number" value={form.purchase_weight} onChange={(e) => f("purchase_weight", e.target.value)} /></Field>
+          <Field label="Target weight (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
         </div>
-        <Field label="Target weight (kg)"><Input type="number" value={form.target_weight} onChange={(e) => f("target_weight", e.target.value)} /></Field>
+        <Field label="Health status">
+          <Select value={form.health_status ?? "Healthy"} onChange={(e) => f("health_status", e.target.value)}>
+            <option>Healthy</option>
+            <option>Under Observation</option>
+            <option>Sick</option>
+          </Select>
+        </Field>
         <Field label="Notes"><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} /></Field>
         {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

@@ -26,15 +26,15 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   const totalHoney = harvests.reduce((s, h) => s + Number(h.kg || 0), 0);
   const animalsAtTarget = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight * 0.95).length;
 
-  const last30Sales = sales
-    .filter((s) => daysBetween(s.date, today()) <= 30)
-    .reduce((s, x) => s + Number(x.amount_etb || 0), 0);
+  const last30 = sales.filter((s) => daysBetween(s.date, today()) <= 30);
+  const last30Sales = last30.reduce((s, x) => s + Number(x.amount_etb || 0), 0);
+  const last30Count = last30.length;
 
   const tiles = [
-    { label: "Seedlings", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
+    { label: "Plants", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
     { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, action: "View hives", icon: Hexagon, href: "/hives", tint: "#c9952b" },
     { label: "Livestock", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
-    { label: "Sales (30d)", value: formatCurrency(last30Sales), sub: `${sales.length} total orders`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
+    { label: "Money", value: formatCurrency(last30Sales), sub: `${last30Count} sales this month`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
   ];
 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];
@@ -71,7 +71,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
       <div>
         <p className="text-xs uppercase tracking-[0.2em] text-[#3d4a2a]/60 mb-1">Today · {dateStr}</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#2d3820] leading-tight">
-          Good morning at <em className="text-[#6b8c3a]">KY Farms</em>
+          Today at <em className="text-[#6b8c3a]">KY Farms</em>
         </h1>
       </div>
 
@@ -92,6 +92,27 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
             </Card>
           </Link>
         ))}
+      </div>
+
+      <div>
+        <h2 className="font-serif text-xl text-[#2d3820] mb-3">What happened today?</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { icon: Sprout,     label: "Add plant batch",    href: "/seedlings?open=new",     tint: "#6b8c3a" },
+            { icon: Beef,       label: "Add animal update",  href: "/livestock?open=new",     tint: "#a04030" },
+            { icon: Hexagon,    label: "Log honey harvest",  href: "/hives?open=harvest",     tint: "#c9952b" },
+            { icon: DollarSign, label: "Add sale / expense", href: "/sales?open=new",         tint: "#3d4a2a" },
+          ].map((a) => (
+            <Link key={a.label} href={a.href} className="active:scale-95 transition-transform duration-100 block">
+              <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center gap-3 hover:border-[#3d4a2a]/30 transition-colors h-full">
+                <div className="w-9 h-9 rounded-full bg-[#e8dfc8] flex items-center justify-center flex-shrink-0" style={{ color: a.tint }}>
+                  <a.icon size={18} />
+                </div>
+                <span className="text-sm font-medium text-[#2d3820] leading-tight">{a.label}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {attention.length > 0 && (

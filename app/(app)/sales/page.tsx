@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { SalesClient } from "./SalesClient";
 
-export default async function SalesPage() {
+export default async function SalesPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -18,5 +18,6 @@ export default async function SalesPage() {
     supabase.from("expenses").select("*").eq("farm_id", farmId).order("date", { ascending: false }),
   ]);
 
-  return <SalesClient farmId={farmId} sales={sales ?? []} expenses={expenses ?? []} />;
+  const { open } = await searchParams;
+  return <SalesClient farmId={farmId} sales={sales ?? []} expenses={expenses ?? []} autoOpen={open} />;
 }

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { HivesClient } from "./HivesClient";
 
-export default async function HivesPage() {
+export default async function HivesPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -18,5 +18,6 @@ export default async function HivesPage() {
     supabase.from("harvests").select("*").eq("farm_id", farmId).order("date", { ascending: false }),
   ]);
 
-  return <HivesClient farmId={farmId} hives={hives ?? []} harvests={harvests ?? []} />;
+  const { open } = await searchParams;
+  return <HivesClient farmId={farmId} hives={hives ?? []} harvests={harvests ?? []} autoOpen={open} />;
 }

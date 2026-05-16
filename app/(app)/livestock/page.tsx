@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { LivestockClient } from "./LivestockClient";
 
-export default async function LivestockPage() {
+export default async function LivestockPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -18,5 +18,6 @@ export default async function LivestockPage() {
     supabase.from("weight_logs").select("*").eq("farm_id", farmId).order("date"),
   ]);
 
-  return <LivestockClient farmId={farmId} livestock={livestock ?? []} weightLogs={weightLogs ?? []} />;
+  const { open } = await searchParams;
+  return <LivestockClient farmId={farmId} livestock={livestock ?? []} weightLogs={weightLogs ?? []} autoOpen={open} />;
 }

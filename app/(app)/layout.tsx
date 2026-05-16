@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { FarmSettings } from "@/components/FarmSettings";
-import { Leaf } from "lucide-react";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -22,22 +21,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh">
-      <header className="px-5 pt-6 pb-3 max-w-2xl mx-auto">
+      <header className="px-5 pt-6 pb-3 max-w-[720px] mx-auto">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-[#3d4a2a] flex items-center justify-center">
-              <Leaf size={18} className="text-[#f5efe0]" />
-            </div>
-            <div>
-              <p className="font-serif text-lg text-[#2d3820] leading-none">{farm?.name ?? "KY Farms"}</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#3d4a2a]/60">Field journal</p>
-            </div>
+          <div className="flex items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="KY Farms"
+              className="h-10 w-auto"
+              style={{ mixBlendMode: "multiply" }}
+            />
           </div>
           {farm && <FarmSettings farm={farm} />}
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-5 pb-32">
+      <main className="max-w-[720px] mx-auto px-5 pb-32">
         {children}
       </main>
 

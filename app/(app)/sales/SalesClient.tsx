@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Empty, Field, Input, Modal, Select } from "@/components/ui";
 import { today, fmtDate } from "@/lib/dates";
-import { formatCurrency } from "@/lib/currency";
+import { useCurrency } from "@/lib/CurrencyContext";
 import { Plus, Check, Trash2, DollarSign } from "lucide-react";
 
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
@@ -27,6 +27,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
+  const { formatAmount, currency } = useCurrency();
 
   useEffect(() => { if (autoOpen === "new") openNewSale(); }, []);
 
@@ -129,15 +130,15 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       <div className="grid grid-cols-3 gap-2">
         <Card className="!p-3 text-center min-w-0">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Sales</p>
-          <p className="font-serif text-base sm:text-xl text-[#6b8c3a] truncate">{formatCurrency(totalSales)}</p>
+          <p className="font-serif text-base sm:text-xl text-[#6b8c3a] truncate">{formatAmount(totalSales)}</p>
         </Card>
         <Card className="!p-3 text-center min-w-0">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Expenses</p>
-          <p className="font-serif text-base sm:text-xl text-[#a04030] truncate">{formatCurrency(totalExp)}</p>
+          <p className="font-serif text-base sm:text-xl text-[#a04030] truncate">{formatAmount(totalExp)}</p>
         </Card>
         <Card className="!p-3 text-center min-w-0">
           <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 truncate">Net</p>
-          <p className={`font-serif text-base sm:text-xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatCurrency(net)}</p>
+          <p className={`font-serif text-base sm:text-xl truncate ${net >= 0 ? "text-[#2d3820]" : "text-[#a04030]"}`}>{formatAmount(net)}</p>
         </Card>
       </div>
 
@@ -172,7 +173,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
                 <p className="text-[#2d3820] font-medium">{s.product || s.category || "Sale"}</p>
                 <p className="text-xs text-[#3d4a2a]/60">{s.category ? `${s.category} · ` : ""}{fmtDate(s.date)}</p>
               </div>
-              <p className="font-serif text-xl text-[#6b8c3a]">{formatCurrency(s.amount_etb)}</p>
+              <p className="font-serif text-xl text-[#6b8c3a]">{formatAmount(s.amount_etb)}</p>
             </div>
           </Card>
         ))}
@@ -190,7 +191,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
                 <p className="text-[#2d3820] font-medium">{e.category}</p>
                 <p className="text-xs text-[#3d4a2a]/60">{e.notes ? `${e.notes} · ` : ""}{fmtDate(e.date)}</p>
               </div>
-              <p className="font-serif text-xl text-[#a04030]">-{formatCurrency(e.amount_etb)}</p>
+              <p className="font-serif text-xl text-[#a04030]">-{formatAmount(e.amount_etb)}</p>
             </div>
           </Card>
         ))}
@@ -198,7 +199,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Sale modal */}
       <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? "Record sale" : "Edit sale"}>
-        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
             <option>Plants</option>
@@ -219,7 +220,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
 
       {/* Expense modal */}
       <Modal open={!!editing && isExpEditing} onClose={close} title={editing === "new-expense" ? "Record expense" : "Edit expense"}>
-        <Field label="Amount (ETB)" required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
+        <Field label={`Amount (${currency})`} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={expForm.amount_etb} onChange={(e) => ef("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label="Category">
           <Select value={expForm.category} onChange={(e) => ef("category", e.target.value)}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
-import { formatCurrency } from "@/lib/currency";
+import { useCurrency } from "@/lib/CurrencyContext";
 import { Sprout, Hexagon, Beef, DollarSign, Sun, ChevronRight } from "lucide-react";
 
 type Props = {
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export function DashboardClient({ seedlings, hives, harvests, livestock, sales }: Props) {
+  const { formatAmount } = useCurrency();
   const totalSeedlings = seedlings.reduce((s, x) => s + Number(x.qty || 0), 0);
   const readySoon = seedlings.filter((s) => {
     if (!s.ready) return false;
@@ -33,7 +34,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales }
     { label: "Plants", value: totalSeedlings, sub: `${readySoon} ready this week`, action: "View plants", icon: Sprout, href: "/seedlings", tint: "#6b8c3a" },
     { label: "Hives", value: hives.length, sub: `${totalHoney.toFixed(1)} kg harvested`, action: "View hives", icon: Hexagon, href: "/hives", tint: "#c9952b" },
     { label: "Livestock", value: livestock.length, sub: `${animalsAtTarget} near target`, action: "View animals", icon: Beef, href: "/livestock", tint: "#a04030" },
-    { label: "Money", value: formatCurrency(last30Sales), sub: `${last30Count} sales this month`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
+    { label: "Money", value: formatAmount(last30Sales), sub: `${last30Count} sales this month`, action: "View money", icon: DollarSign, href: "/sales", tint: "#3d4a2a" },
   ];
 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];

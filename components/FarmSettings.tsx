@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Field, Input, Modal } from "@/components/ui";
 import { Settings, Check } from "lucide-react";
+import { useCurrency, type Currency } from "@/lib/CurrencyContext";
 
 type Farm = {
   id: string;
@@ -15,6 +16,7 @@ export function FarmSettings({ farm }: { farm: Farm }) {
   const [name, setName] = useState(farm.name);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { currency, setCurrency, rate, rateLoading, rateUpdatedAt } = useCurrency();
   const supabase = createClient();
 
   async function save() {
@@ -25,6 +27,14 @@ export function FarmSettings({ farm }: { farm: Farm }) {
     setSaved(true);
     setTimeout(() => { setSaved(false); setOpen(false); }, 800);
   }
+
+  const rateLabel = rate
+    ? `1 USD = ${rate.toFixed(2)} ETB`
+    : rateLoading ? "Fetching rate…" : "Rate unavailable";
+
+  const rateAge = rateUpdatedAt
+    ? `Updated ${rateUpdatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+    : null;
 
   return (
     <>
@@ -46,13 +56,32 @@ export function FarmSettings({ farm }: { farm: Farm }) {
           />
         </Field>
 
+        <div className="mb-4">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">Currency</p>
+          <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full mb-2">
+            {(["ETB", "USD"] as Currency[]).map((c) => (
+              <button
+                key={c}
+                onClick={() => setCurrency(c)}
+                className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
+                  currency === c ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"
+                }`}
+              >
+                {c === "ETB" ? "ETB — Birr" : "USD — Dollar"}
+              </button>
+            ))}
+          </div>
+          {currency === "USD" && (
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/10">
+              <span className="text-sm text-[#2d3820] font-medium">{rateLabel}</span>
+              {rateAge && <span className="text-xs text-[#3d4a2a]/50">{rateAge}</span>}
+            </div>
+          )}
+        </div>
+
         <div className="mb-4 space-y-2">
           <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium">App info</p>
           <div className="rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
-            <div className="flex justify-between items-center px-4 py-3 text-sm">
-              <span className="text-[#3d4a2a]/60">Currency</span>
-              <span className="text-[#2d3820] font-medium">ETB — Ethiopian Birr</span>
-            </div>
             <div className="flex justify-between items-center px-4 py-3 text-sm">
               <span className="text-[#3d4a2a]/60">Weight unit</span>
               <span className="text-[#2d3820] font-medium">Kilograms (kg)</span>

@@ -13,11 +13,20 @@ export default async function LivestockPage({ searchParams }: { searchParams: Pr
 
   const farmId = membership!.farm_id;
 
-  const [{ data: livestock }, { data: weightLogs }] = await Promise.all([
+  const [{ data: livestock }, { data: weightLogs }, { data: measurements }] = await Promise.all([
     supabase.from("livestock").select("*").eq("farm_id", farmId).order("created_at"),
     supabase.from("weight_logs").select("*").eq("farm_id", farmId).order("date"),
+    supabase.from("ox_measurements").select("*").eq("farm_id", farmId).order("date", { ascending: false }),
   ]);
 
   const { open } = await searchParams;
-  return <LivestockClient farmId={farmId} livestock={livestock ?? []} weightLogs={weightLogs ?? []} autoOpen={open} />;
+  return (
+    <LivestockClient
+      farmId={farmId}
+      livestock={livestock ?? []}
+      weightLogs={weightLogs ?? []}
+      measurements={measurements ?? []}
+      autoOpen={open}
+    />
+  );
 }

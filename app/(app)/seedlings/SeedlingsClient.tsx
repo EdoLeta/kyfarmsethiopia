@@ -8,7 +8,7 @@ import { PhotoUpload } from "@/components/PhotoUpload";
 import { PlantCombobox } from "@/components/PlantCombobox";
 import { Plant, addDays } from "@/lib/plantsData";
 import { today, daysBetween, fmtDate } from "@/lib/dates";
-import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, FlaskConical, Pencil, Clock } from "lucide-react";
+import { Plus, Package, MapPin, Calendar, Leaf, Check, Trash2, ArrowUpDown, Pencil, Clock } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -56,7 +56,6 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   const [form, setForm] = useState<Form>(emptyForm());
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const supabase = createClient();
   const router = useRouter();
@@ -83,13 +82,6 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   useEffect(() => { if (autoOpen === "new") openNew(); }, []);
   const close = () => { setEditing(null); setErrors({}); };
   const f = (k: keyof Form, v: string | number | null) => setForm((p) => ({ ...p, [k]: v }));
-
-  async function loadSampleData() {
-    setSeeding(true);
-    await fetch("/api/seed-plants", { method: "POST" });
-    router.refresh();
-    setSeeding(false);
-  }
 
   async function save() {
     const errs: Record<string, string> = {};
@@ -157,7 +149,6 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           icon={Leaf}
           message={t.seedlings.emptyMessage}
           primaryAction={{ label: t.forms.addBatch, onClick: openNew }}
-          secondaryAction={{ label: seeding ? t.seedlings.loadingSampleData : t.seedlings.loadSampleData, onClick: loadSampleData }}
         />
       )}
 
@@ -243,17 +234,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             })}
           </div>
 
-          {/* Dev tool */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[#3d4a2a]/10">
-            <FlaskConical size={13} className="text-[#3d4a2a]/30" />
-            <p className="text-xs text-[#3d4a2a]/40 flex-1">{t.seedlings.sampleDataLoaded}</p>
-            <button
-              onClick={async () => { await fetch("/api/seed-plants", { method: "DELETE" }); router.refresh(); }}
-              className="text-xs text-[#a04030]/60 hover:text-[#a04030] transition-colors"
-            >
-              {t.seedlings.clearSampleData}
-            </button>
-          </div>
+
         </>
       )}
 

@@ -241,6 +241,7 @@ const dict = {
       emptyMessage: "No oxen yet. Add your first ox to start tracking tape measurements.",
       emptyMeasurements: "No measurements yet. Record heart girth and body length to estimate weight.",
       fatteningTracker: "Fattening Tracker",
+      measurementsFor: (tag: string) => `${tag} — Measurements`,
     },
     sales: {
       title: "Sales & Expenses",
@@ -510,6 +511,7 @@ const dict = {
       emptyMessage: "ምንም ወይፈን የለም። ልኬት ለመጀመር ወይፈን ይጨምሩ።",
       emptyMeasurements: "ምንም ልኬት የለም። ዙሪያና ርዝመት ለመቅዳት ይጀምሩ።",
       fatteningTracker: "የማሳደጊያ ክትትል",
+      measurementsFor: (tag: string) => `${tag} — ልኬቶች`,
     },
     sales: {
       title: "ሽያጮች እና ወጪዎች",

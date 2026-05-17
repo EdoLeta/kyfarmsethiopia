@@ -1,26 +1,14 @@
--- Ox fattening tracker tables
+-- Ox fattening tracker — measurement table only
+-- (ox_profiles removed: measurements link directly to livestock records)
 -- Run this in the Supabase dashboard → SQL editor
 
-CREATE TABLE IF NOT EXISTS ox_profiles (
-  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  farm_id    uuid NOT NULL REFERENCES farms(id) ON DELETE CASCADE,
-  name       text NOT NULL,
-  status     text NOT NULL DEFAULT 'Active',
-  notes      text,
-  created_at timestamptz DEFAULT now()
-);
-
-ALTER TABLE ox_profiles ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "farm members can manage ox_profiles"
-  ON ox_profiles
-  USING (farm_id IN (
-    SELECT farm_id FROM farm_members WHERE user_id = auth.uid()
-  ));
+-- Drop old ox_profiles table if it exists (safe to run multiple times)
+DROP TABLE IF EXISTS ox_measurements;
+DROP TABLE IF EXISTS ox_profiles;
 
 CREATE TABLE IF NOT EXISTS ox_measurements (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  ox_id          uuid NOT NULL REFERENCES ox_profiles(id) ON DELETE CASCADE,
+  livestock_id   uuid NOT NULL REFERENCES livestock(id) ON DELETE CASCADE,
   farm_id        uuid NOT NULL REFERENCES farms(id) ON DELETE CASCADE,
   date           date NOT NULL,
   heart_girth    numeric(6,1) NOT NULL,

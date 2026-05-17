@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/components/ui";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { today, daysBetween } from "@/lib/dates";
-import { Plus, Weight, TrendingUp, Check, Trash2, Beef } from "lucide-react";
+import { Plus, Weight, TrendingUp, Check, Trash2, Beef, ChevronRight, Ruler } from "lucide-react";
 import { offlineInsert } from "@/lib/offlineQueue";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -125,6 +126,17 @@ export function LivestockClient({ farmId, livestock: initial, weightLogs: initia
         <h1 className="font-serif text-3xl text-[#2d3820]">{t.livestock.title}</h1>
         <Btn onClick={openNew}><Plus size={18} /> {t.forms.newAnimal}</Btn>
       </div>
+
+      {/* Fattening tracker shortcut */}
+      <Link href="/fattening">
+        <Card className="!py-3 flex items-center justify-between cursor-pointer hover:bg-[#f0ead8] transition-colors">
+          <div className="flex items-center gap-2.5">
+            <Ruler size={16} className="text-[#6b8c3a]" />
+            <span className="text-sm font-medium text-[#2d3820]">{t.fattening.fatteningTracker}</span>
+          </div>
+          <ChevronRight size={16} className="text-[#3d4a2a]/40" />
+        </Card>
+      </Link>
 
       {livestock.length === 0 && (
         <Empty

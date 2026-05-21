@@ -86,14 +86,14 @@ export function PhotoUpload({ farmId, entity, value, onChange }: Props) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="w-full h-32 rounded-xl border-2 border-dashed border-[#3d4a2a]/25 flex flex-col items-center justify-center gap-2 text-[#3d4a2a]/50 hover:border-[#3d4a2a]/50 hover:text-[#3d4a2a]/70 transition-colors disabled:opacity-50"
+          className="w-full h-32 rounded-xl border-2 border-dashed border-[#2F3A28]/25 flex flex-col items-center justify-center gap-2 text-[#2F3A28]/50 hover:border-[#2F3A28]/50 hover:text-[#2F3A28]/70 transition-colors disabled:opacity-50"
         >
           <Camera size={24} />
           <span className="text-sm">Add photo</span>
         </button>
       )}
       {uploadError && (
-        <p className="flex items-center gap-1.5 text-xs text-[#a04030] mt-2">
+        <p className="flex items-center gap-1.5 text-xs text-[#A94E2D] mt-2">
           <AlertCircle size={13} /> {uploadError}
         </p>
       )}

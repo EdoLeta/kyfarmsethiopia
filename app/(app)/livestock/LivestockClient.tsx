@@ -241,7 +241,7 @@ export function LivestockClient({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl text-[#2d3820]">{t.livestock.title}</h1>
+        <h1 className="font-serif text-3xl text-[#10210F]">{t.livestock.title}</h1>
         <Btn onClick={openNew}><Plus size={18} /> {t.forms.newAnimal}</Btn>
       </div>
 
@@ -267,11 +267,11 @@ export function LivestockClient({
                   <img src={a.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
                 )}
                 <div className="flex-1 flex items-start justify-between gap-3">
-                  <div onClick={() => openEdit(a)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openEdit(a); }} role="button" tabIndex={0} aria-label={`Edit ${a.tag}`} className="flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8c3a] rounded-lg">
-                    <h3 className="font-serif text-xl text-[#2d3820]">
-                      {a.tag} <span className="font-sans text-sm text-[#3d4a2a]/60 font-normal">· {a.breed}</span>
+                  <div onClick={() => openEdit(a)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openEdit(a); }} role="button" tabIndex={0} aria-label={`Edit ${a.tag}`} className="flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5F8D34] rounded-lg">
+                    <h3 className="font-serif text-xl text-[#10210F]">
+                      {a.tag} <span className="font-sans text-sm text-[#2F3A28]/60 font-normal">· {a.breed}</span>
                     </h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#2F3A28]/70 mt-1">
                       <span className="inline-flex items-center gap-1"><Weight size={13} /> {a.current_weight ?? "—"} kg → {a.target_weight ?? "—"} kg</span>
                       <span className="inline-flex items-center gap-1"><TrendingUp size={13} /> {adg} {t.livestock.kgDayAvg}</span>
                     </div>
@@ -280,7 +280,7 @@ export function LivestockClient({
                     <Btn variant="soft" aria-label={`Tape measure ${a.tag}`} onClick={() => { setMeasAnimal(a); }} className="!px-3 !py-2 relative">
                       <Ruler size={16} />
                       {measCount > 0 && (
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#6b8c3a] text-[#f5efe0] rounded-full text-[9px] font-bold flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#5F8D34] text-[#F7F5ED] rounded-full text-[9px] font-bold flex items-center justify-center">
                           {measCount > 9 ? "9+" : measCount}
                         </span>
                       )}
@@ -291,10 +291,10 @@ export function LivestockClient({
                   </div>
                 </div>
               </div>
-              <div className="h-2 bg-[#e8dfc8] rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-[#6b8c3a] to-[#a0b860] rounded-full transition-all" style={{ width: `${progress}%` }} />
+              <div className="h-2 bg-[#E8E3D5] rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#5F8D34] to-[#6E9A3A] rounded-full transition-all" style={{ width: `${progress}%` }} />
               </div>
-              <div className="flex justify-between text-xs text-[#3d4a2a]/60 mt-1.5">
+              <div className="flex justify-between text-xs text-[#2F3A28]/60 mt-1.5">
                 <span>{progress.toFixed(0)}{t.livestock.toTarget}</span>
                 <span>{t.livestock.kgIn(gain.toFixed(1), days)}</span>
               </div>
@@ -334,7 +334,7 @@ export function LivestockClient({
           </Select>
         </Field>
         <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
-        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        {errors._ && <p className="text-sm text-[#A94E2D] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveAnimal} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeAnimal(editing!)}><Trash2 size={18} /></Btn>}
@@ -359,13 +359,13 @@ export function LivestockClient({
         </Btn>
 
         {animalMeas.length === 0 ? (
-          <p className="text-center text-sm text-[#3d4a2a]/50 py-6">{t.fattening.emptyMeasurements}</p>
+          <p className="text-center text-sm text-[#2F3A28]/50 py-6">{t.fattening.emptyMeasurements}</p>
         ) : (
-          <div className="rounded-2xl bg-[#faf6ea] border border-[#3d4a2a]/10 overflow-hidden">
+          <div className="rounded-2xl bg-[#FFFDF8] border border-[#2F3A28]/10 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#3d4a2a]/10 text-xs uppercase tracking-wider text-[#3d4a2a]/50">
+                  <tr className="border-b border-[#2F3A28]/10 text-xs uppercase tracking-wider text-[#2F3A28]/50">
                     <th className="text-left px-3 py-2.5">{t.forms.date}</th>
                     <th className="text-right px-3 py-2.5">{t.fattening.hgShort}</th>
                     <th className="text-right px-3 py-2.5">{t.fattening.blShort}</th>
@@ -373,16 +373,16 @@ export function LivestockClient({
                     <th className="text-left px-3 py-2.5">{t.fattening.appetiteLabel}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3d4a2a]/8">
+                <tbody className="divide-y divide-[#2F3A28]/8">
                   {animalMeas.map((m) => {
                     const w = estimateWeight(m.heart_girth, m.body_length, m.unit as "cm" | "in");
                     return (
-                      <tr key={m.id} onClick={() => openEditMeas(m)} className="cursor-pointer hover:bg-[#3d4a2a]/5 transition-colors">
-                        <td className="px-3 py-2.5 text-[#2d3820] whitespace-nowrap">{fmtDate(m.date)}</td>
-                        <td className="px-3 py-2.5 text-right text-[#3d4a2a]/70 whitespace-nowrap">{m.heart_girth} {m.unit}</td>
-                        <td className="px-3 py-2.5 text-right text-[#3d4a2a]/70 whitespace-nowrap">{m.body_length} {m.unit}</td>
-                        <td className="px-3 py-2.5 text-right font-medium text-[#2d3820] whitespace-nowrap">{w.kg} kg</td>
-                        <td className="px-3 py-2.5 text-[#3d4a2a]/70 whitespace-nowrap">{m.appetite ?? "—"}</td>
+                      <tr key={m.id} onClick={() => openEditMeas(m)} className="cursor-pointer hover:bg-[#2F3A28]/5 transition-colors">
+                        <td className="px-3 py-2.5 text-[#10210F] whitespace-nowrap">{fmtDate(m.date)}</td>
+                        <td className="px-3 py-2.5 text-right text-[#2F3A28]/70 whitespace-nowrap">{m.heart_girth} {m.unit}</td>
+                        <td className="px-3 py-2.5 text-right text-[#2F3A28]/70 whitespace-nowrap">{m.body_length} {m.unit}</td>
+                        <td className="px-3 py-2.5 text-right font-medium text-[#10210F] whitespace-nowrap">{w.kg} kg</td>
+                        <td className="px-3 py-2.5 text-[#2F3A28]/70 whitespace-nowrap">{m.appetite ?? "—"}</td>
                       </tr>
                     );
                   })}
@@ -395,14 +395,14 @@ export function LivestockClient({
         {/* Photo timeline */}
         {animalMeas.some((m) => m.photo_url) && (
           <div className="mt-4 space-y-2">
-            <h3 className="font-serif text-base text-[#2d3820]">{t.fattening.photoTimeline}</h3>
+            <h3 className="font-serif text-base text-[#10210F]">{t.fattening.photoTimeline}</h3>
             {animalMeas.filter((m) => m.photo_url).map((m) => (
-              <div key={m.id} className="flex items-center gap-3 bg-[#faf6ea] rounded-2xl p-3 border border-[#3d4a2a]/10">
+              <div key={m.id} className="flex items-center gap-3 bg-[#FFFDF8] rounded-2xl p-3 border border-[#2F3A28]/10">
                 <img src={m.photo_url!} alt="" className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
                 <div>
-                  <p className="text-sm font-medium text-[#2d3820]">{m.photo_category ?? t.fattening.photoExtra}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">{fmtDate(m.date)}</p>
-                  {m.health_notes && <p className="text-xs text-[#3d4a2a]/50 mt-0.5 italic">{m.health_notes}</p>}
+                  <p className="text-sm font-medium text-[#10210F]">{m.photo_category ?? t.fattening.photoExtra}</p>
+                  <p className="text-xs text-[#2F3A28]/60">{fmtDate(m.date)}</p>
+                  {m.health_notes && <p className="text-xs text-[#2F3A28]/50 mt-0.5 italic">{m.health_notes}</p>}
                 </div>
               </div>
             ))}
@@ -422,13 +422,13 @@ export function LivestockClient({
 
         {/* Unit toggle */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.fattening.unitLabel}</p>
-          <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 font-medium mb-1.5">{t.fattening.unitLabel}</p>
+          <div className="flex gap-2 bg-[#E8E3D5] p-1 rounded-full">
             {(["cm", "in"] as const).map((u) => (
               <button
                 key={u}
                 onClick={() => mf("unit", u)}
-                className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${measForm.unit === u ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"}`}
+                className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${measForm.unit === u ? "bg-[#FFFDF8] text-[#10210F]" : "text-[#2F3A28]/70"}`}
               >
                 {u}
               </button>
@@ -457,10 +457,10 @@ export function LivestockClient({
 
         {/* Live weight preview */}
         {previewWeight && (
-          <div className="mb-4 px-4 py-3 rounded-2xl bg-[#e8dfc8] text-center">
-            <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/60 mb-0.5">{t.fattening.estWeight}</p>
-            <p className="font-serif text-2xl text-[#2d3820]">{previewWeight.kg} kg</p>
-            <p className="text-xs text-[#3d4a2a]/50">{previewWeight.lb} lb</p>
+          <div className="mb-4 px-4 py-3 rounded-2xl bg-[#E8E3D5] text-center">
+            <p className="text-xs uppercase tracking-wider text-[#2F3A28]/60 mb-0.5">{t.fattening.estWeight}</p>
+            <p className="font-serif text-2xl text-[#10210F]">{previewWeight.kg} kg</p>
+            <p className="text-xs text-[#2F3A28]/50">{previewWeight.lb} lb</p>
           </div>
         )}
 
@@ -493,7 +493,7 @@ export function LivestockClient({
             onChange={(url) => mf("photo_url", url)}
           />
         </Field>
-        {errors._ && <p className="text-sm text-[#a04030] mb-2">{errors._}</p>}
+        {errors._ && <p className="text-sm text-[#A94E2D] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveMeas} disabled={saving} className="flex-1 justify-center">
             <Check size={18} /> {saving ? t.forms.saving : t.forms.save}

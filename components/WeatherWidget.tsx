@@ -93,11 +93,11 @@ export function WeatherWidget() {
 
   if (loading) {
     return (
-      <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-[#e8dfc8] animate-pulse" />
+      <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-[#E8E3D5] animate-pulse" />
         <div className="flex-1 space-y-2">
-          <div className="h-4 w-24 bg-[#e8dfc8] rounded-lg animate-pulse" />
-          <div className="h-3 w-36 bg-[#e8dfc8] rounded-lg animate-pulse" />
+          <div className="h-4 w-24 bg-[#E8E3D5] rounded-lg animate-pulse" />
+          <div className="h-3 w-36 bg-[#E8E3D5] rounded-lg animate-pulse" />
         </div>
       </div>
     );
@@ -105,9 +105,9 @@ export function WeatherWidget() {
 
   if (error || !weather) {
     return (
-      <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center justify-between">
-        <span className="text-sm text-[#3d4a2a]/50">{t.weather.unavailable}</span>
-        <button onClick={() => load(true)} className="text-xs text-[#6b8c3a] font-medium flex items-center gap-1">
+      <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center justify-between">
+        <span className="text-sm text-[#2F3A28]/50">{t.weather.unavailable}</span>
+        <button onClick={() => load(true)} className="text-xs text-[#5F8D34] font-medium flex items-center gap-1">
           <RefreshCw size={12} /> {t.weather.retry}
         </button>
       </div>
@@ -118,41 +118,41 @@ export function WeatherWidget() {
   const ageMin = Math.round((Date.now() - weather.fetchedAt) / 60000);
 
   return (
-    <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10">
+    <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <span className="text-3xl leading-none">{emoji}</span>
           <div>
-            <p className="font-serif text-2xl text-[#2d3820] leading-none">{weather.temp}°C</p>
-            <p className="text-xs text-[#3d4a2a]/60 mt-0.5">{label} · {weather.tempMin}° – {weather.tempMax}°</p>
+            <p className="font-serif text-2xl text-[#10210F] leading-none">{weather.temp}°C</p>
+            <p className="text-xs text-[#2F3A28]/60 mt-0.5">{label} · {weather.tempMin}° – {weather.tempMax}°</p>
           </div>
         </div>
         <button
           onClick={() => load(true)}
           aria-label={t.weather.refreshWeather}
-          className="p-1.5 rounded-full hover:bg-[#3d4a2a]/10 transition-colors text-[#3d4a2a]/30"
+          className="p-1.5 rounded-full hover:bg-[#2F3A28]/10 transition-colors text-[#2F3A28]/30"
         >
           <RefreshCw size={13} />
         </button>
       </div>
 
-      <div className="flex gap-4 text-xs text-[#3d4a2a]/60">
+      <div className="flex gap-4 text-xs text-[#2F3A28]/60">
         <span className="flex items-center gap-1">
-          <Droplets size={12} className="text-[#6b8c3a]" />
+          <Droplets size={12} className="text-[#5F8D34]" />
           {weather.precipToday > 0 ? `${weather.precipToday.toFixed(1)} ${t.weather.mmToday}` : t.weather.noRainToday}
         </span>
         <span className="flex items-center gap-1">
-          <Thermometer size={12} className="text-[#c9952b]" />
+          <Thermometer size={12} className="text-[#C99613]" />
           {weather.humidity}% {t.weather.humidity}
         </span>
         <span className="flex items-center gap-1">
-          <Wind size={12} className="text-[#3d4a2a]/50" />
+          <Wind size={12} className="text-[#2F3A28]/50" />
           {weather.windSpeed} km/h
         </span>
       </div>
 
       {ageMin > 5 && (
-        <p className="text-[10px] text-[#3d4a2a]/30 mt-2">{t.weather.updatedAgo(ageMin)}</p>
+        <p className="text-[10px] text-[#2F3A28]/30 mt-2">{t.weather.updatedAgo(ageMin)}</p>
       )}
     </div>
   );

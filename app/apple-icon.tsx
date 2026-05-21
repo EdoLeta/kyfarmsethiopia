@@ -10,7 +10,7 @@ export default function AppleIcon() {
         style={{
           width: 180,
           height: 180,
-          background: "#3d4a2a",
+          background: "#2F3A28",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -19,10 +19,10 @@ export default function AppleIcon() {
         }}
       >
         <span style={{ fontSize: 26, lineHeight: 1, marginBottom: -6 }}>🌿</span>
-        <span style={{ fontSize: 68, fontWeight: 800, color: "#f5efe0", fontFamily: "serif", lineHeight: 1, letterSpacing: -3 }}>
+        <span style={{ fontSize: 68, fontWeight: 800, color: "#F7F5ED", fontFamily: "serif", lineHeight: 1, letterSpacing: -3 }}>
           KY
         </span>
-        <span style={{ fontSize: 16, fontWeight: 600, color: "#a8c46a", fontFamily: "sans-serif", letterSpacing: 5, marginTop: 4 }}>
+        <span style={{ fontSize: 16, fontWeight: 600, color: "#6E9A3A", fontFamily: "sans-serif", letterSpacing: 5, marginTop: 4 }}>
           FARMS
         </span>
       </div>

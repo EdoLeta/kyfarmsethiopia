@@ -9,7 +9,7 @@ export default function LivestockLoading() {
       </div>
       <div className="space-y-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="bg-[#faf6ea] rounded-2xl p-5 border border-[#3d4a2a]/10 space-y-3">
+          <div key={i} className="bg-[#FFFDF8] rounded-2xl p-5 border border-[#2F3A28]/10 space-y-3">
             <div className="flex items-start gap-3">
               <div className="flex-1 space-y-2">
                 <Shimmer className="h-5 w-2/5" />

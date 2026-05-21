@@ -41,23 +41,23 @@ export function OfflineSync() {
   const banners: Record<State, { bg: string; border: string; icon: React.ReactNode; text: string } | null> = {
     idle: null,
     pending: {
-      bg: "bg-[#c9952b]/10", border: "border-[#c9952b]/20",
-      icon: <Clock size={13} className="text-[#c9952b] flex-shrink-0" />,
+      bg: "bg-[#C99613]/10", border: "border-[#C99613]/20",
+      icon: <Clock size={13} className="text-[#C99613] flex-shrink-0" />,
       text: `${count} record${count !== 1 ? "s" : ""} saved locally — will sync when online`,
     },
     syncing: {
-      bg: "bg-[#c9952b]/12", border: "border-[#c9952b]/25",
-      icon: <RefreshCw size={13} className="text-[#c9952b] animate-spin flex-shrink-0" />,
+      bg: "bg-[#C99613]/12", border: "border-[#C99613]/25",
+      icon: <RefreshCw size={13} className="text-[#C99613] animate-spin flex-shrink-0" />,
       text: "Syncing your saved records…",
     },
     done: {
-      bg: "bg-[#6b8c3a]/10", border: "border-[#6b8c3a]/20",
-      icon: <CheckCircle2 size={13} className="text-[#6b8c3a] flex-shrink-0" />,
+      bg: "bg-[#5F8D34]/10", border: "border-[#5F8D34]/20",
+      icon: <CheckCircle2 size={13} className="text-[#5F8D34] flex-shrink-0" />,
       text: "All records synced",
     },
     error: {
-      bg: "bg-[#c9952b]/10", border: "border-[#c9952b]/20",
-      icon: <Clock size={13} className="text-[#c9952b] flex-shrink-0" />,
+      bg: "bg-[#C99613]/10", border: "border-[#C99613]/20",
+      icon: <Clock size={13} className="text-[#C99613] flex-shrink-0" />,
       text: `${count} record${count !== 1 ? "s" : ""} still pending — will retry when online`,
     },
   };
@@ -68,7 +68,7 @@ export function OfflineSync() {
   return (
     <div className={`flex items-center justify-center gap-2 px-4 py-2 border-b ${b.bg} ${b.border}`}>
       {b.icon}
-      <p className="text-xs text-[#3d4a2a]/70 font-medium">{b.text}</p>
+      <p className="text-xs text-[#2F3A28]/70 font-medium">{b.text}</p>
     </div>
   );
 }

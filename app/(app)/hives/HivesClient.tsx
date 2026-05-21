@@ -119,15 +119,15 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-[#2d3820]">{t.hives.title}</h1>
+          <h1 className="font-serif text-3xl text-[#10210F]">{t.hives.title}</h1>
           <div className="flex flex-wrap gap-1.5 mt-2">
-            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+            <span className="text-xs bg-[#E8E3D5] text-[#2F3A28] px-2.5 py-1 rounded-full">
               {hives.length} {hives.length !== 1 ? t.hives.activeHives : t.hives.activeHive}
             </span>
-            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+            <span className="text-xs bg-[#E8E3D5] text-[#2F3A28] px-2.5 py-1 rounded-full">
               {totalKg.toFixed(1)} {t.hives.kgHarvested}
             </span>
-            <span className="text-xs bg-[#e8dfc8] text-[#3d4a2a] px-2.5 py-1 rounded-full">
+            <span className="text-xs bg-[#E8E3D5] text-[#2F3A28] px-2.5 py-1 rounded-full">
               {lastInspectionText}
             </span>
           </div>
@@ -150,7 +150,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
 
       {hives.length > 0 && (
       <div>
-        <h2 className="font-serif text-xl text-[#2d3820] mb-3">{t.hives.hivesSection}</h2>
+        <h2 className="font-serif text-xl text-[#10210F] mb-3">{t.hives.hivesSection}</h2>
         <div className="space-y-3">
         {hives.map((h) => {
           const since = h.last_inspection ? daysBetween(h.last_inspection, today()) : null;
@@ -163,15 +163,15 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
                 )}
                 <div className="flex-1 flex items-start justify-between gap-3">
                   <div className="flex-1">
-                    <h3 className="font-serif text-xl text-[#2d3820]">{h.name}</h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                    <h3 className="font-serif text-xl text-[#10210F]">{h.name}</h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#2F3A28]/70 mt-1">
                       {h.location && <span className="inline-flex items-center gap-1"><MapPin size={13} /> {h.location}</span>}
                       {h.queen_age && <span>{t.hives.queenLabel(h.queen_age)}</span>}
                       <span>{t.hives.healthLabel(h.health)}</span>
                     </div>
-                    {h.notes && <p className="text-xs text-[#3d4a2a]/60 mt-2 italic">&ldquo;{h.notes}&rdquo;</p>}
+                    {h.notes && <p className="text-xs text-[#2F3A28]/60 mt-2 italic">&ldquo;{h.notes}&rdquo;</p>}
                   </div>
-                  <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${overdue ? "bg-[#a04030] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                  <div className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${overdue ? "bg-[#A94E2D] text-[#F7F5ED]" : "bg-[#E8E3D5] text-[#2F3A28]"}`}>
                     {since !== null ? t.hives.lastDaysAgo(since) : t.hives.notInspected}
                   </div>
                 </div>
@@ -185,13 +185,13 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
 
       {harvests.length > 0 && (
         <div className="pt-2">
-          <h2 className="font-serif text-xl text-[#2d3820] mb-3">{t.hives.recentHarvests}</h2>
+          <h2 className="font-serif text-xl text-[#10210F] mb-3">{t.hives.recentHarvests}</h2>
           <div className="space-y-2">
             {harvests.map((h) => (
               <Card key={h.id} className="!py-3 flex items-center justify-between text-sm">
                 <div>
-                  <p className="text-[#2d3820] font-medium">{h.kg} kg · {h.jars ?? 0} {t.hives.jars}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">{h.hive_name} · {fmtDate(h.date)}{h.batch_code ? ` · ${t.hives.batchLabel} ${h.batch_code}` : ""}</p>
+                  <p className="text-[#10210F] font-medium">{h.kg} kg · {h.jars ?? 0} {t.hives.jars}</p>
+                  <p className="text-xs text-[#2F3A28]/60">{h.hive_name} · {fmtDate(h.date)}{h.batch_code ? ` · ${t.hives.batchLabel} ${h.batch_code}` : ""}</p>
                 </div>
               </Card>
             ))}
@@ -214,7 +214,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         </Field>
         <Field label={t.hives.lastInspectionField}><Input type="date" value={form.last_inspection} onChange={(e) => f("last_inspection", e.target.value)} /></Field>
         <Field label={t.forms.notes}><Textarea value={form.notes} onChange={(e) => f("notes", e.target.value)} maxLength={500} /></Field>
-        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        {errors._ && <p className="text-sm text-[#A94E2D] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={saveHive} disabled={saving} className="flex-1 justify-center"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
           {editing !== "new" && <Btn variant="danger" onClick={() => removeHive(editing!)}><Trash2 size={18} /></Btn>}

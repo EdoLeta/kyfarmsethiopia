@@ -29,23 +29,23 @@ export default function SetupPage() {
     <div className="min-h-dvh flex items-center justify-center px-5">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-3 mb-10">
-          <div className="w-11 h-11 rounded-full bg-[#3d4a2a] flex items-center justify-center">
-            <Leaf size={20} className="text-[#f5efe0]" />
+          <div className="w-11 h-11 rounded-full bg-[#2F3A28] flex items-center justify-center">
+            <Leaf size={20} className="text-[#F7F5ED]" />
           </div>
           <div>
-            <p className="font-serif text-xl text-[#2d3820] leading-none">KY Farms</p>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#3d4a2a]/60">First-time setup</p>
+            <p className="font-serif text-xl text-[#10210F] leading-none">KY Farms</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#2F3A28]/60">First-time setup</p>
           </div>
         </div>
 
-        <form onSubmit={handleCreate} className="bg-[#faf6ea] rounded-2xl p-8 border border-[#3d4a2a]/10">
-          <h1 className="font-serif text-2xl text-[#2d3820] mb-2">Create your farm</h1>
-          <p className="text-sm text-[#3d4a2a]/70 mb-6">
+        <form onSubmit={handleCreate} className="bg-[#FFFDF8] rounded-2xl p-8 border border-[#2F3A28]/10">
+          <h1 className="font-serif text-2xl text-[#10210F] mb-2">Create your farm</h1>
+          <p className="text-sm text-[#2F3A28]/70 mb-6">
             Give your farm a name. Everyone you invite will share this same data.
           </p>
 
           <label className="block mb-5">
-            <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
+            <span className="block text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 mb-1.5 font-medium">
               Farm name
             </span>
             <input
@@ -53,16 +53,16 @@ export default function SetupPage() {
               required
               value={farmName}
               onChange={(e) => setFarmName(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:border-[#3d4a2a] focus:outline-none text-[#2d3820]"
+              className="w-full px-4 py-3 rounded-xl bg-[#F7F5ED] border border-[#2F3A28]/15 focus:border-[#2F3A28] focus:outline-none text-[#10210F]"
             />
           </label>
 
-          {error && <p className="text-sm text-[#a04030] mb-4">{error}</p>}
+          {error && <p className="text-sm text-[#A94E2D] mb-4">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-5 py-3 rounded-full bg-[#3d4a2a] text-[#f5efe0] font-medium text-sm tracking-wide hover:bg-[#2d3820] active:scale-95 transition-all disabled:opacity-50"
+            className="w-full px-5 py-3 rounded-full bg-[#2F3A28] text-[#F7F5ED] font-medium text-sm tracking-wide hover:bg-[#10210F] active:scale-95 transition-all disabled:opacity-50"
           >
             {loading ? "Creating…" : "Create farm & continue"}
           </button>

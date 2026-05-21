@@ -16,25 +16,23 @@ html.am span[class*="text-[10px]"] {
 }
 
 @theme inline {
-  /* KY Farms palette — darkened for outdoor/sun-glare readability */
-  --color-cream: #b8955e;
-  --color-cream-light: #c8a870;
-  --color-cream-dark: #a07840;
-  --color-cream-darker: #8a6430;
-  --color-forest: #2e3820;
-  --color-forest-deep: #1a2210;
-  --color-olive: #5a7a2a;
-  --color-amber: #b07820;
-  --color-clay: #8c3020;
+  --color-cream: #F7F5ED;
+  --color-cream-light: #FFFDF8;
+  --color-cream-dark: #E8E3D5;
+  --color-cream-darker: #D4CFBE;
+  --color-forest: #2F3A28;
+  --color-forest-deep: #10210F;
+  --color-olive: #5F8D34;
+  --color-amber: #C99613;
+  --color-clay: #A94E2D;
 
-  /* Fonts */
   --font-serif: 'Fraunces', Georgia, serif;
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #b8955e;
-  --foreground: #1a2210;
+  --background: #F7F5ED;
+  --foreground: #10210F;
 }
 
 *, button, input, textarea, select {

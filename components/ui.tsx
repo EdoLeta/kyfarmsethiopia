@@ -13,10 +13,10 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const btnStyles: Record<BtnVariant, string> = {
-  primary: "bg-[#3d4a2a] text-[#f5efe0] hover:bg-[#2d3820] shadow-sm",
-  ghost: "bg-transparent text-[#3d4a2a] hover:bg-[#3d4a2a]/10 border border-[#3d4a2a]/20",
-  danger: "bg-[#a04030] text-[#f5efe0] hover:bg-[#802818]",
-  soft: "bg-[#e8dfc8] text-[#3d4a2a] hover:bg-[#dcd0b3]",
+  primary: "bg-[#2F3A28] text-[#F7F5ED] hover:bg-[#10210F] shadow-sm",
+  ghost: "bg-transparent text-[#2F3A28] hover:bg-[#2F3A28]/10 border border-[#2F3A28]/20",
+  danger: "bg-[#A94E2D] text-[#F7F5ED] hover:bg-[#8B3020]",
+  soft: "bg-[#E8E3D5] text-[#2F3A28] hover:bg-[#E8E3D5]",
 };
 
 export function Btn({ children, variant = "primary", className = "", ...props }: BtnProps) {
@@ -33,17 +33,17 @@ export function Btn({ children, variant = "primary", className = "", ...props }:
 export function Field({ label, required, error, children }: { label: string; required?: boolean; error?: string; children: ReactNode }) {
   return (
     <label className="block mb-4">
-      <span className="block text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 mb-1.5 font-medium">
+      <span className="block text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 mb-1.5 font-medium">
         {label}
-        {required && <span className="text-[#a04030] ml-1">*</span>}
+        {required && <span className="text-[#A94E2D] ml-1">*</span>}
       </span>
       {children}
-      {error && <p className="text-xs text-[#a04030] mt-1.5">{error}</p>}
+      {error && <p className="text-xs text-[#A94E2D] mt-1.5">{error}</p>}
     </label>
   );
 }
 
-const inputClass = "w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:border-[#3d4a2a] focus:outline-none text-[#2d3820] placeholder-[#3d4a2a]/40";
+const inputClass = "w-full px-4 py-3 rounded-xl bg-[#F7F5ED] border border-[#2F3A28]/15 focus:border-[#2F3A28] focus:outline-none text-[#10210F] placeholder-[#2F3A28]/40";
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -57,7 +57,7 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
-      className="w-full px-4 py-3 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/15 focus:outline-none text-[#2d3820]"
+      className="w-full px-4 py-3 rounded-xl bg-[#F7F5ED] border border-[#2F3A28]/15 focus:outline-none text-[#10210F]"
     />
   );
 }
@@ -78,17 +78,17 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 bg-[#2d3820]/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
+      className="fixed inset-0 bg-[#10210F]/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="bg-[#faf6ea] w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl"
+        className="bg-[#FFFDF8] w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-[#faf6ea] px-6 pt-6 pb-4 border-b border-[#3d4a2a]/10 flex items-center justify-between">
-          <h3 className="font-serif text-2xl text-[#2d3820]">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-[#3d4a2a]/10">
-            <X size={20} className="text-[#3d4a2a]" />
+        <div className="sticky top-0 bg-[#FFFDF8] px-6 pt-6 pb-4 border-b border-[#2F3A28]/10 flex items-center justify-between">
+          <h3 className="font-serif text-2xl text-[#10210F]">{title}</h3>
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-full hover:bg-[#2F3A28]/10">
+            <X size={20} className="text-[#2F3A28]" />
           </button>
         </div>
         <div className="px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
@@ -114,8 +114,8 @@ export function Card({
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
-      className={`bg-[#faf6ea] rounded-2xl p-5 border border-[#3d4a2a]/10 ${
-        onClick ? "cursor-pointer hover:border-[#3d4a2a]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b8c3a]" : ""
+      className={`bg-[#FFFDF8] rounded-2xl p-5 border border-[#2F3A28]/10 ${
+        onClick ? "cursor-pointer hover:border-[#2F3A28]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5F8D34]" : ""
       } ${className}`}
     >
       {children}
@@ -135,16 +135,16 @@ interface EmptyProps {
 export function Empty({ icon: Icon, message, primaryAction, secondaryAction }: EmptyProps) {
   return (
     <Card className="text-center py-10 px-6">
-      <div className="w-14 h-14 rounded-full bg-[#e8dfc8] flex items-center justify-center mx-auto mb-4">
-        <Icon size={26} className="text-[#6b8c3a]/70" />
+      <div className="w-14 h-14 rounded-full bg-[#E8E3D5] flex items-center justify-center mx-auto mb-4">
+        <Icon size={26} className="text-[#5F8D34]/70" />
       </div>
-      <p className="text-[#3d4a2a]/70 text-sm leading-relaxed max-w-xs mx-auto">{message}</p>
+      <p className="text-[#2F3A28]/70 text-sm leading-relaxed max-w-xs mx-auto">{message}</p>
       {(primaryAction || secondaryAction) && (
         <div className="flex gap-2 justify-center mt-5 flex-wrap">
           {primaryAction && (
             <button
               onClick={primaryAction.onClick}
-              className="px-5 py-2.5 rounded-full bg-[#3d4a2a] text-[#f5efe0] text-sm font-medium hover:bg-[#2d3820] active:scale-95 transition-all"
+              className="px-5 py-2.5 rounded-full bg-[#2F3A28] text-[#F7F5ED] text-sm font-medium hover:bg-[#10210F] active:scale-95 transition-all"
             >
               {primaryAction.label}
             </button>
@@ -152,7 +152,7 @@ export function Empty({ icon: Icon, message, primaryAction, secondaryAction }: E
           {secondaryAction && (
             <button
               onClick={secondaryAction.onClick}
-              className="px-5 py-2.5 rounded-full border border-[#3d4a2a]/25 text-[#3d4a2a] text-sm font-medium hover:bg-[#3d4a2a]/8 active:scale-95 transition-all"
+              className="px-5 py-2.5 rounded-full border border-[#2F3A28]/25 text-[#2F3A28] text-sm font-medium hover:bg-[#2F3A28]/8 active:scale-95 transition-all"
             >
               {secondaryAction.label}
             </button>

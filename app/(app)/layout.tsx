@@ -42,13 +42,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               style={{ mixBlendMode: "multiply" }}
             />
             <div className="leading-none">
-              <p className="font-serif text-[1.1rem] text-[#2d3820] leading-tight tracking-tight">KY Farms</p>
-              <p className="text-[9px] uppercase tracking-[0.22em] text-[#3d4a2a]/50 font-semibold mt-0.5">Field Journal</p>
+              <p className="font-serif text-[1.1rem] text-[#10210F] leading-tight tracking-tight">KY Farms</p>
+              <p className="text-[9px] uppercase tracking-[0.22em] text-[#2F3A28]/50 font-semibold mt-0.5">Field Journal</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {firstName && (
-              <span className="text-sm text-[#3d4a2a]/60 font-medium">{firstName}</span>
+              <span className="text-sm text-[#2F3A28]/60 font-medium">{firstName}</span>
             )}
             <FarmSettings userName={userName} farmId={membership.farm_id} farmName={farmName} />
           </div>

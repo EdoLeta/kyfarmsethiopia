@@ -6,7 +6,7 @@ export default function SalesLoading() {
       <Shimmer className="h-8 w-48" />
       <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="bg-[#faf6ea] rounded-2xl p-3 border border-[#3d4a2a]/10 space-y-1.5 text-center">
+          <div key={i} className="bg-[#FFFDF8] rounded-2xl p-3 border border-[#2F3A28]/10 space-y-1.5 text-center">
             <Shimmer className="h-3 w-12 mx-auto" />
             <Shimmer className="h-5 w-16 mx-auto" />
           </div>

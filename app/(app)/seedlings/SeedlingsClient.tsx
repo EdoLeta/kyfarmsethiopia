@@ -37,10 +37,10 @@ const SORT_OPTIONS = [
 type SortOption = typeof SORT_OPTIONS[number]["value"];
 
 const STATUS_COLORS: Record<string, string> = {
-  "Seedling":      "bg-[#e8dfc8] text-[#3d4a2a]",
-  "Rooting":       "bg-[#dce8c8] text-[#3d4a2a]",
-  "Ready to sell": "bg-[#6b8c3a] text-[#f5efe0]",
-  "Sold":          "bg-[#3d4a2a]/20 text-[#3d4a2a]/60",
+  "Seedling":      "bg-[#E8E3D5] text-[#2F3A28]",
+  "Rooting":       "bg-[#EEF3DF] text-[#2F3A28]",
+  "Ready to sell": "bg-[#5F8D34] text-[#F7F5ED]",
+  "Sold":          "bg-[#2F3A28]/20 text-[#2F3A28]/60",
 };
 
 const emptyForm = (): Form => ({
@@ -139,7 +139,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-[#2d3820]">{t.seedlings.title}</h1>
+          <h1 className="font-serif text-3xl text-[#10210F]">{t.seedlings.title}</h1>
         </div>
         <Btn onClick={openNew}><Plus size={18} /> {t.forms.addBatch}</Btn>
       </div>
@@ -162,8 +162,8 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                 onClick={() => setFilter(s)}
                 className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
                   filter === s
-                    ? "bg-[#3d4a2a] text-[#f5efe0]"
-                    : "bg-[#e8dfc8] text-[#3d4a2a]/70 hover:bg-[#dcd0b3]"
+                    ? "bg-[#2F3A28] text-[#F7F5ED]"
+                    : "bg-[#E8E3D5] text-[#2F3A28]/70 hover:bg-[#E8E3D5]"
                 }`}
               >
                 {statusLabel(s)} {counts[s] > 0 && <span className="opacity-60 ml-0.5">{counts[s]}</span>}
@@ -173,16 +173,16 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
 
           {/* Sort row */}
           <div className="flex items-center justify-between">
-            <p className="text-xs text-[#3d4a2a]/50">
+            <p className="text-xs text-[#2F3A28]/50">
               {visible.length} {visible.length !== 1 ? t.seedlings.batches : t.seedlings.batch}
               {filter !== "All" ? ` · ${statusLabel(filter)}` : ""}
             </p>
             <div className="flex items-center gap-1.5">
-              <ArrowUpDown size={12} className="text-[#3d4a2a]/40" />
+              <ArrowUpDown size={12} className="text-[#2F3A28]/40" />
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOption)}
-                className="text-xs text-[#3d4a2a]/70 bg-transparent border-none focus:outline-none cursor-pointer font-medium"
+                className="text-xs text-[#2F3A28]/70 bg-transparent border-none focus:outline-none cursor-pointer font-medium"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{sortLabels[o.value]}</option>
@@ -194,7 +194,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
           {/* Card list */}
           <div className="space-y-3">
             {visible.length === 0 && (
-              <p className="text-center text-sm text-[#3d4a2a]/50 py-8">{t.seedlings.emptyFilter(statusLabel(filter))}</p>
+              <p className="text-center text-sm text-[#2F3A28]/50 py-8">{t.seedlings.emptyFilter(statusLabel(filter))}</p>
             )}
             {visible.map((s) => {
               const days = s.ready ? daysBetween(today(), s.ready) : null;
@@ -212,21 +212,21 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-serif text-xl text-[#2d3820]">{s.variety}</h3>
-                        <span className={`text-xs px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${STATUS_COLORS[s.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                        <h3 className="font-serif text-xl text-[#10210F]">{s.variety}</h3>
+                        <span className={`text-xs px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${STATUS_COLORS[s.status] ?? "bg-[#E8E3D5] text-[#2F3A28]"}`}>
                           {statusLabel(s.status)}
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#3d4a2a]/70 mt-1">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#2F3A28]/70 mt-1">
                         <span className="inline-flex items-center gap-1"><Package size={13} /> {s.qty} {t.seedlings.plants}</span>
                         {s.sown && <span className="inline-flex items-center gap-1"><Calendar size={13} /> {fmtDate(s.sown)}</span>}
                         {s.ready && (
-                          <span className={`inline-flex items-center gap-1 ${isReady ? "text-[#6b8c3a] font-medium" : ""}`}>
+                          <span className={`inline-flex items-center gap-1 ${isReady ? "text-[#5F8D34] font-medium" : ""}`}>
                             → {readyLabel}
                           </span>
                         )}
                       </div>
-                      {s.notes && <p className="text-xs text-[#3d4a2a]/60 mt-1.5 italic">&ldquo;{s.notes}&rdquo;</p>}
+                      {s.notes && <p className="text-xs text-[#2F3A28]/60 mt-1.5 italic">&ldquo;{s.notes}&rdquo;</p>}
                     </div>
                   </div>
                 </Card>
@@ -255,54 +255,54 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
               )}
 
               <div className="flex items-center gap-2">
-                <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${STATUS_COLORS[preview.status] ?? "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${STATUS_COLORS[preview.status] ?? "bg-[#E8E3D5] text-[#2F3A28]"}`}>
                   {statusLabel(preview.status)}
                 </span>
                 {preview.ready && (
-                  <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${isReady ? "bg-[#6b8c3a] text-[#f5efe0]" : "bg-[#e8dfc8] text-[#3d4a2a]"}`}>
+                  <span className={`text-sm px-3 py-1.5 rounded-full font-medium ${isReady ? "bg-[#5F8D34] text-[#F7F5ED]" : "bg-[#E8E3D5] text-[#2F3A28]"}`}>
                     {readyLabel}
                   </span>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">{t.forms.quantity}</p>
-                  <p className="font-serif text-2xl text-[#2d3820]">{preview.qty}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">{t.seedlings.plants}</p>
+                <div className="bg-[#F7F5ED] rounded-xl p-3">
+                  <p className="text-xs text-[#2F3A28]/50 uppercase tracking-wider mb-1">{t.forms.quantity}</p>
+                  <p className="font-serif text-2xl text-[#10210F]">{preview.qty}</p>
+                  <p className="text-xs text-[#2F3A28]/60">{t.seedlings.plants}</p>
                 </div>
-                <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1">{t.seedlings.daysLeft}</p>
-                  <p className="font-serif text-2xl text-[#2d3820]">{days !== null ? Math.max(0, days) : "—"}</p>
-                  <p className="text-xs text-[#3d4a2a]/60">{t.seedlings.toReadyDate}</p>
+                <div className="bg-[#F7F5ED] rounded-xl p-3">
+                  <p className="text-xs text-[#2F3A28]/50 uppercase tracking-wider mb-1">{t.seedlings.daysLeft}</p>
+                  <p className="font-serif text-2xl text-[#10210F]">{days !== null ? Math.max(0, days) : "—"}</p>
+                  <p className="text-xs text-[#2F3A28]/60">{t.seedlings.toReadyDate}</p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 {preview.sown && (
-                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Calendar size={14} /> {t.seedlings.sownLabel}</span>
-                    <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.sown)}</span>
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#2F3A28]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#2F3A28]/60"><Calendar size={14} /> {t.seedlings.sownLabel}</span>
+                    <span className="text-sm font-medium text-[#10210F]">{fmtDate(preview.sown)}</span>
                   </div>
                 )}
                 {preview.ready && (
-                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><Clock size={14} /> {t.seedlings.readyLabel}</span>
-                    <span className="text-sm font-medium text-[#2d3820]">{fmtDate(preview.ready)}</span>
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#2F3A28]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#2F3A28]/60"><Clock size={14} /> {t.seedlings.readyLabel}</span>
+                    <span className="text-sm font-medium text-[#10210F]">{fmtDate(preview.ready)}</span>
                   </div>
                 )}
                 {preview.location && (
-                  <div className="flex items-center justify-between py-2.5 border-b border-[#3d4a2a]/8">
-                    <span className="flex items-center gap-2 text-sm text-[#3d4a2a]/60"><MapPin size={14} /> {t.forms.location}</span>
-                    <span className="text-sm font-medium text-[#2d3820]">{preview.location}</span>
+                  <div className="flex items-center justify-between py-2.5 border-b border-[#2F3A28]/8">
+                    <span className="flex items-center gap-2 text-sm text-[#2F3A28]/60"><MapPin size={14} /> {t.forms.location}</span>
+                    <span className="text-sm font-medium text-[#10210F]">{preview.location}</span>
                   </div>
                 )}
               </div>
 
               {preview.notes && (
-                <div className="bg-[#f5efe0] rounded-xl p-3">
-                  <p className="text-xs text-[#3d4a2a]/50 uppercase tracking-wider mb-1.5">{t.forms.notes}</p>
-                  <p className="text-sm text-[#2d3820] leading-relaxed">{preview.notes}</p>
+                <div className="bg-[#F7F5ED] rounded-xl p-3">
+                  <p className="text-xs text-[#2F3A28]/50 uppercase tracking-wider mb-1.5">{t.forms.notes}</p>
+                  <p className="text-sm text-[#10210F] leading-relaxed">{preview.notes}</p>
                 </div>
               )}
 
@@ -330,7 +330,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         </Field>
         {selectedPlant && (
           <div className="flex items-center gap-2 -mt-1 mb-1 px-1">
-            <span className="text-xs text-[#6b8c3a] bg-[#e8f0d8] px-2.5 py-1 rounded-full">
+            <span className="text-xs text-[#5F8D34] bg-[#EEF3DF] px-2.5 py-1 rounded-full">
               {t.seedlings.maturesTooltip(selectedPlant.daysToMature)}
             </span>
           </div>
@@ -360,7 +360,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
         <Field label={t.forms.notes}>
           <Textarea value={form.notes ?? ""} onChange={(e) => f("notes", e.target.value)} placeholder={t.seedlings.anyNotes} maxLength={500} />
         </Field>
-        {errors._ && <p className="text-sm text-[#a04030] -mt-2 mb-2">{errors._}</p>}
+        {errors._ && <p className="text-sm text-[#A94E2D] -mt-2 mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">
           <Btn onClick={save} disabled={saving} className="flex-1 justify-center">
             <Check size={18} /> {saving ? t.forms.saving : t.forms.save}

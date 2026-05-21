@@ -21,9 +21,9 @@ export function OfflineBanner() {
   if (!offline) return null;
 
   return (
-    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-[#3d4a2a]/10 border-b border-[#3d4a2a]/15">
-      <WifiOff size={13} className="text-[#3d4a2a]/60 flex-shrink-0" />
-      <p className="text-xs text-[#3d4a2a]/70 font-medium">
+    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-[#2F3A28]/10 border-b border-[#2F3A28]/15">
+      <WifiOff size={13} className="text-[#2F3A28]/60 flex-shrink-0" />
+      <p className="text-xs text-[#2F3A28]/70 font-medium">
         You&rsquo;re offline — showing last saved data
       </p>
     </div>

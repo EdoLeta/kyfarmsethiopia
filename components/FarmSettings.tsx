@@ -155,7 +155,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
       <button
         onClick={() => setOpen(true)}
         aria-label="Settings"
-        className="p-2 rounded-full hover:bg-[#3d4a2a]/10 transition-colors text-[#3d4a2a]/50"
+        className="p-2 rounded-full hover:bg-[#2F3A28]/10 transition-colors text-[#2F3A28]/50"
       >
         <Settings size={18} />
       </button>
@@ -173,14 +173,14 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
         {/* Currency */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.currency}</p>
-          <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full mb-2">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 font-medium mb-1.5">{t.settings.currency}</p>
+          <div className="flex gap-2 bg-[#E8E3D5] p-1 rounded-full mb-2">
             {(["ETB", "USD"] as Currency[]).map((c) => (
               <button
                 key={c}
                 onClick={() => setCurrency(c)}
                 className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
-                  currency === c ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"
+                  currency === c ? "bg-[#FFFDF8] text-[#10210F]" : "text-[#2F3A28]/70"
                 }`}
               >
                 {c === "ETB" ? t.settings.currencyEth : t.settings.currencyUsd}
@@ -188,23 +188,23 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
             ))}
           </div>
           {currency === "USD" && (
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f5efe0] border border-[#3d4a2a]/10">
-              <span className="text-sm text-[#2d3820] font-medium">{rateLabel}</span>
-              {rateAge && <span className="text-xs text-[#3d4a2a]/50">{rateAge}</span>}
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F7F5ED] border border-[#2F3A28]/10">
+              <span className="text-sm text-[#10210F] font-medium">{rateLabel}</span>
+              {rateAge && <span className="text-xs text-[#2F3A28]/50">{rateAge}</span>}
             </div>
           )}
         </div>
 
         {/* Language */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.language}</p>
-          <div className="flex gap-2 bg-[#e8dfc8] p-1 rounded-full">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 font-medium mb-1.5">{t.settings.language}</p>
+          <div className="flex gap-2 bg-[#E8E3D5] p-1 rounded-full">
             {(["en", "am"] as Language[]).map((l) => (
               <button
                 key={l}
                 onClick={() => setLanguage(l)}
                 className={`flex-1 py-2 rounded-full text-sm font-medium transition-all ${
-                  language === l ? "bg-[#faf6ea] text-[#2d3820]" : "text-[#3d4a2a]/70"
+                  language === l ? "bg-[#FFFDF8] text-[#10210F]" : "text-[#2F3A28]/70"
                 }`}
               >
                 {l === "en" ? "English" : "አማርኛ"}
@@ -215,53 +215,53 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
         {/* Automation */}
         <div className="mb-4">
-          <p className="text-xs uppercase tracking-[0.15em] text-[#3d4a2a]/70 font-medium mb-1.5">{t.settings.automation}</p>
-          <div className="rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 divide-y divide-[#3d4a2a]/10">
+          <p className="text-xs uppercase tracking-[0.15em] text-[#2F3A28]/70 font-medium mb-1.5">{t.settings.automation}</p>
+          <div className="rounded-2xl bg-[#F7F5ED] border border-[#2F3A28]/15 divide-y divide-[#2F3A28]/10">
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">{t.settings.hiveInspectionLabel}</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.hiveInspectionDesc}</p>
+                <p className="text-sm text-[#10210F] font-medium">{t.settings.hiveInspectionLabel}</p>
+                <p className="text-xs text-[#2F3A28]/50 mt-0.5">{t.settings.hiveInspectionDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
                   type="number" min="1" max="90"
                   value={automation.hiveInspectionDays}
                   onChange={(e) => af("hiveInspectionDays", e.target.value)}
-                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                  className="w-14 text-center bg-[#E8E3D5] rounded-lg px-2 py-1.5 text-sm font-medium text-[#10210F] border-0 outline-none focus:ring-2 focus:ring-[#5F8D34]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">{t.settings.daysUnit}</span>
+                <span className="text-xs text-[#2F3A28]/60">{t.settings.daysUnit}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">{t.settings.seedlingMoistureLabel}</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.seedlingMoistureDesc}</p>
+                <p className="text-sm text-[#10210F] font-medium">{t.settings.seedlingMoistureLabel}</p>
+                <p className="text-xs text-[#2F3A28]/50 mt-0.5">{t.settings.seedlingMoistureDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
                   type="number" min="0" max="30"
                   value={automation.seedlingMoistureDays}
                   onChange={(e) => af("seedlingMoistureDays", e.target.value)}
-                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                  className="w-14 text-center bg-[#E8E3D5] rounded-lg px-2 py-1.5 text-sm font-medium text-[#10210F] border-0 outline-none focus:ring-2 focus:ring-[#5F8D34]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">{t.settings.daysUnit}</span>
+                <span className="text-xs text-[#2F3A28]/60">{t.settings.daysUnit}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-between px-4 py-3 gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-[#2d3820] font-medium">{t.settings.weightBufferLabel}</p>
-                <p className="text-xs text-[#3d4a2a]/50 mt-0.5">{t.settings.weightBufferDesc}</p>
+                <p className="text-sm text-[#10210F] font-medium">{t.settings.weightBufferLabel}</p>
+                <p className="text-xs text-[#2F3A28]/50 mt-0.5">{t.settings.weightBufferDesc}</p>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <input
                   type="number" min="1" max="30"
                   value={automation.livestockWeightBuffer}
                   onChange={(e) => af("livestockWeightBuffer", e.target.value)}
-                  className="w-14 text-center bg-[#e8dfc8] rounded-lg px-2 py-1.5 text-sm font-medium text-[#2d3820] border-0 outline-none focus:ring-2 focus:ring-[#6b8c3a]/40"
+                  className="w-14 text-center bg-[#E8E3D5] rounded-lg px-2 py-1.5 text-sm font-medium text-[#10210F] border-0 outline-none focus:ring-2 focus:ring-[#5F8D34]/40"
                 />
-                <span className="text-xs text-[#3d4a2a]/60">{t.settings.percentUnit}</span>
+                <span className="text-xs text-[#2F3A28]/60">{t.settings.percentUnit}</span>
               </div>
             </div>
           </div>
@@ -271,33 +271,33 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
         <div className="mb-4">
           <button
             onClick={() => setAdvancedOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 text-sm text-[#3d4a2a]/70 hover:bg-[#ede7d4] transition-colors"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#F7F5ED] border border-[#2F3A28]/15 text-sm text-[#2F3A28]/70 hover:bg-[#F7F5ED] transition-colors"
           >
             <span className="font-medium">{t.settings.dataBackups}</span>
             <ChevronDown size={15} className={`transition-transform duration-200 ${advancedOpen ? "rotate-180" : ""}`} />
           </button>
 
           {advancedOpen && (
-            <div className="mt-2 rounded-2xl bg-[#f5efe0] border border-[#3d4a2a]/15 overflow-hidden">
+            <div className="mt-2 rounded-2xl bg-[#F7F5ED] border border-[#2F3A28]/15 overflow-hidden">
               <button
                 onClick={exportData}
                 disabled={exporting}
-                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50 border-b border-[#3d4a2a]/10"
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#10210F] hover:bg-[#2F3A28]/5 transition-colors disabled:opacity-50 border-b border-[#2F3A28]/10"
               >
-                <Download size={16} className="text-[#6b8c3a] flex-shrink-0" />
+                <Download size={16} className="text-[#5F8D34] flex-shrink-0" />
                 <span className="flex-1 text-left">{exporting ? t.settings.preparingExport : t.settings.exportFarmData}</span>
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={importing}
-                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#2d3820] hover:bg-[#3d4a2a]/5 transition-colors disabled:opacity-50"
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-[#10210F] hover:bg-[#2F3A28]/5 transition-colors disabled:opacity-50"
               >
-                <FolderOpen size={16} className="text-[#6b8c3a] flex-shrink-0" />
+                <FolderOpen size={16} className="text-[#5F8D34] flex-shrink-0" />
                 <span className="flex-1 text-left">{importing ? t.settings.restoringData : t.settings.importBackupFile}</span>
               </button>
-              <div className="flex items-center gap-1.5 px-4 py-2.5 border-t border-[#3d4a2a]/10">
-                <HardDrive size={11} className="text-[#3d4a2a]/40 flex-shrink-0" />
-                <p className="text-[11px] text-[#3d4a2a]/50">{t.settings.dataStorageNote}</p>
+              <div className="flex items-center gap-1.5 px-4 py-2.5 border-t border-[#2F3A28]/10">
+                <HardDrive size={11} className="text-[#2F3A28]/40 flex-shrink-0" />
+                <p className="text-[11px] text-[#2F3A28]/50">{t.settings.dataStorageNote}</p>
               </div>
             </div>
           )}
@@ -322,7 +322,7 @@ export function FarmSettings({ userName, farmId, farmName }: { userName: string;
 
         <button
           onClick={signOut}
-          className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-medium text-[#a04030] hover:bg-[#a04030]/8 transition-colors"
+          className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-sm font-medium text-[#A94E2D] hover:bg-[#A94E2D]/8 transition-colors"
         >
           <LogOut size={16} /> {t.settings.signOut}
         </button>

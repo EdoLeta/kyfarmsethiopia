@@ -1,12 +1,12 @@
 export function Shimmer({ className = "" }: { className?: string }) {
   return (
-    <div className={`bg-[#e8dfc8] rounded-xl animate-pulse ${className}`} />
+    <div className={`bg-[#E8E3D5] rounded-xl animate-pulse ${className}`} />
   );
 }
 
 export function CardSkeleton({ lines = 2 }: { lines?: number }) {
   return (
-    <div className="bg-[#faf6ea] rounded-2xl p-5 border border-[#3d4a2a]/10">
+    <div className="bg-[#FFFDF8] rounded-2xl p-5 border border-[#2F3A28]/10">
       <div className="flex items-start gap-3">
         <div className="flex-1 space-y-2">
           <Shimmer className="h-5 w-2/5" />

@@ -44,10 +44,10 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   const last30Net = last30Sales - last30ExpTotal;
 
   const tiles = [
-    { label: t.nav.plants,  value: totalSeedlings,  sub: `${readySoon} ${t.dashboard.readyThisWeek}`,  action: t.dashboard.viewPlants,  icon: Sprout,    href: "/seedlings", tint: "#6b8c3a" },
-    { label: t.nav.hives,   value: hives.length,    sub: `${totalHoney.toFixed(1)} ${t.dashboard.kgHarvested}`, action: t.dashboard.viewHives, icon: Hexagon, href: "/hives",     tint: "#c9952b" },
-    { label: t.nav.animals, value: livestock.length, sub: `${animalsAtTarget} ${t.dashboard.nearTarget}`, action: t.dashboard.viewAnimals, icon: Beef,   href: "/livestock", tint: "#a04030" },
-    { label: t.nav.money,   value: `${last30Net >= 0 ? "+" : "−"}${formatAmount(Math.abs(last30Net))}`, sub: `↑ ${formatAmount(last30Sales)} · ↓ ${formatAmount(last30ExpTotal)}`, action: t.dashboard.viewMoney, icon: DollarSign, href: "/sales", tint: "#3d4a2a", netPositive: last30Net >= 0 },
+    { label: t.nav.plants,  value: totalSeedlings,  sub: `${readySoon} ${t.dashboard.readyThisWeek}`,  action: t.dashboard.viewPlants,  icon: Sprout,    href: "/seedlings", tint: "#5F8D34" },
+    { label: t.nav.hives,   value: hives.length,    sub: `${totalHoney.toFixed(1)} ${t.dashboard.kgHarvested}`, action: t.dashboard.viewHives, icon: Hexagon, href: "/hives",     tint: "#C99613" },
+    { label: t.nav.animals, value: livestock.length, sub: `${animalsAtTarget} ${t.dashboard.nearTarget}`, action: t.dashboard.viewAnimals, icon: Beef,   href: "/livestock", tint: "#A94E2D" },
+    { label: t.nav.money,   value: `${last30Net >= 0 ? "+" : "−"}${formatAmount(Math.abs(last30Net))}`, sub: `↑ ${formatAmount(last30Sales)} · ↓ ${formatAmount(last30ExpTotal)}`, action: t.dashboard.viewMoney, icon: DollarSign, href: "/sales", tint: "#2F3A28", netPositive: last30Net >= 0 },
   ];
 
   const attention: { icon: React.ElementType; text: string; href: string }[] = [];
@@ -91,25 +91,25 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#3d4a2a]/60 mb-1">{dateStr}</p>
-        <h1 className="font-serif text-3xl sm:text-4xl text-[#2d3820] leading-tight">
-          Today at <em className="text-[#6b8c3a]">KY Farms</em>
+        <p className="text-xs uppercase tracking-[0.2em] text-[#2F3A28]/60 mb-1">{dateStr}</p>
+        <h1 className="font-serif text-3xl sm:text-4xl text-[#10210F] leading-tight">
+          Today at <em className="text-[#5F8D34]">KY Farms</em>
         </h1>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (
           <Link key={t.label} href={t.href} className="active:scale-95 transition-transform duration-100 block">
-            <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#f0e8d4]">
+            <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#F7F5ED]">
               <div className="absolute top-3 right-3 opacity-15" style={{ color: t.tint }}>
                 <t.icon size={44} strokeWidth={1.5} />
               </div>
-              <p className="text-xs uppercase tracking-wider text-[#3d4a2a]/50">{t.label}</p>
-              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in t ? (t.netPositive ? "text-[#6b8c3a]" : "text-[#5a4a3a]") : "text-[#2d3820]"}`}>{t.value}</p>
-              <p className="text-xs text-[#3d4a2a]/60 mt-1 truncate">{t.sub}</p>
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#3d4a2a]/8">
-                <span className="text-xs font-medium text-[#3d4a2a]/50">{t.action}</span>
-                <ChevronRight size={14} className="text-[#3d4a2a]/40" />
+              <p className="text-xs uppercase tracking-wider text-[#2F3A28]/50">{t.label}</p>
+              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in t ? (t.netPositive ? "text-[#5F8D34]" : "text-[#2F3A28]") : "text-[#10210F]"}`}>{t.value}</p>
+              <p className="text-xs text-[#2F3A28]/60 mt-1 truncate">{t.sub}</p>
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#2F3A28]/8">
+                <span className="text-xs font-medium text-[#2F3A28]/50">{t.action}</span>
+                <ChevronRight size={14} className="text-[#2F3A28]/40" />
               </div>
             </Card>
           </Link>
@@ -119,20 +119,20 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
       <WeatherWidget />
 
       <div>
-        <h2 className="font-serif text-xl text-[#2d3820] mb-3">{t.dashboard.logTodaysWork}</h2>
+        <h2 className="font-serif text-xl text-[#10210F] mb-3">{t.dashboard.logTodaysWork}</h2>
         <div className="grid grid-cols-2 gap-2">
           {[
-            { icon: Sprout,     label: t.dashboard.addPlantBatch,    href: "/seedlings?open=new",  tint: "#6b8c3a" },
-            { icon: Beef,       label: t.dashboard.addAnimalUpdate,  href: "/livestock?open=new",  tint: "#a04030" },
-            { icon: Hexagon,    label: t.dashboard.logHoneyHarvest,  href: "/hives?open=harvest",  tint: "#c9952b" },
-            { icon: DollarSign, label: t.dashboard.addSaleOrExpense, href: "/sales?open=new",      tint: "#3d4a2a" },
+            { icon: Sprout,     label: t.dashboard.addPlantBatch,    href: "/seedlings?open=new",  tint: "#5F8D34" },
+            { icon: Beef,       label: t.dashboard.addAnimalUpdate,  href: "/livestock?open=new",  tint: "#A94E2D" },
+            { icon: Hexagon,    label: t.dashboard.logHoneyHarvest,  href: "/hives?open=harvest",  tint: "#C99613" },
+            { icon: DollarSign, label: t.dashboard.addSaleOrExpense, href: "/sales?open=new",      tint: "#2F3A28" },
           ].map((a) => (
             <Link key={a.label} href={a.href} className="active:scale-95 transition-transform duration-100 block">
-              <div className="bg-[#faf6ea] rounded-2xl p-4 border border-[#3d4a2a]/10 flex items-center gap-3 hover:border-[#3d4a2a]/30 transition-colors h-full">
-                <div className="w-9 h-9 rounded-full bg-[#e8dfc8] flex items-center justify-center flex-shrink-0" style={{ color: a.tint }}>
+              <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center gap-3 hover:border-[#2F3A28]/30 transition-colors h-full">
+                <div className="w-9 h-9 rounded-full bg-[#E8E3D5] flex items-center justify-center flex-shrink-0" style={{ color: a.tint }}>
                   <a.icon size={18} />
                 </div>
-                <span className="text-sm font-medium text-[#2d3820] leading-tight">{a.label}</span>
+                <span className="text-sm font-medium text-[#10210F] leading-tight">{a.label}</span>
               </div>
             </Link>
           ))}
@@ -141,16 +141,16 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
 
       {attention.length > 0 && (
         <div>
-          <h2 className="font-serif text-xl text-[#2d3820] mb-3 flex items-center gap-2">
-            <Sun size={18} className="text-[#c9952b]" /> {t.dashboard.needsAttention}
+          <h2 className="font-serif text-xl text-[#10210F] mb-3 flex items-center gap-2">
+            <Sun size={18} className="text-[#C99613]" /> {t.dashboard.needsAttention}
           </h2>
           <div className="space-y-2">
             {attention.slice(0, 5).map((a, i) => (
               <Link key={i} href={a.href}>
                 <Card className="!py-3 flex items-center gap-3">
-                  <a.icon size={18} className="text-[#6b8c3a] flex-shrink-0" />
-                  <span className="text-sm text-[#2d3820] flex-1">{a.text}</span>
-                  <ChevronRight size={18} className="text-[#3d4a2a]/40" />
+                  <a.icon size={18} className="text-[#5F8D34] flex-shrink-0" />
+                  <span className="text-sm text-[#10210F] flex-1">{a.text}</span>
+                  <ChevronRight size={18} className="text-[#2F3A28]/40" />
                 </Card>
               </Link>
             ))}

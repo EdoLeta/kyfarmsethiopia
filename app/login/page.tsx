@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Leaf } from "lucide-react";
+import { Leaf, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
+
+const GUEST_MODE = process.env.NEXT_PUBLIC_GUEST_MODE === "true";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
   const supabase = createClient();
@@ -38,6 +41,35 @@ export default function LoginPage() {
         router.refresh();
       }
     }
+  }
+
+  async function handleGuest() {
+    setGuestLoading(true);
+    setError("");
+
+    // Sign in anonymously — Supabase creates a temporary session
+    const { data, error: authErr } = await supabase.auth.signInAnonymously();
+    if (authErr || !data.user) {
+      setError("Could not start guest session. Please try again.");
+      setGuestLoading(false);
+      return;
+    }
+
+    // Auto-create a demo farm for the guest
+    const res = await fetch("/api/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ farmName: "My Farm" }),
+    });
+
+    if (!res.ok) {
+      setError("Could not create demo farm. Please try again.");
+      setGuestLoading(false);
+      return;
+    }
+
+    router.push("/");
+    router.refresh();
   }
 
   return (
@@ -93,7 +125,7 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || guestLoading}
             className="w-full px-5 py-3 rounded-full bg-[#2F3A28] text-[#F7F5ED] font-medium text-sm tracking-wide hover:bg-[#10210F] active:scale-95 transition-all disabled:opacity-50"
           >
             {loading ? "…" : mode === "signin" ? "Sign in" : "Create account"}
@@ -110,6 +142,27 @@ export default function LoginPage() {
             </button>
           </p>
         </form>
+
+        {GUEST_MODE && (
+          <div className="mt-4">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-1 h-px bg-[#2F3A28]/10" />
+              <span className="text-xs text-[#2F3A28]/40 font-medium">or</span>
+              <div className="flex-1 h-px bg-[#2F3A28]/10" />
+            </div>
+            <button
+              onClick={handleGuest}
+              disabled={guestLoading || loading}
+              className="w-full px-5 py-3 rounded-full border border-[#2F3A28]/20 text-[#2F3A28] font-medium text-sm tracking-wide hover:bg-[#2F3A28]/5 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <UserRound size={16} />
+              {guestLoading ? "Setting up…" : "Continue without account"}
+            </button>
+            <p className="text-center text-xs text-[#2F3A28]/40 mt-2">
+              No sign-up needed — explore with a temporary account
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

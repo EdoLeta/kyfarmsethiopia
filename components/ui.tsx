@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { ButtonHTMLAttributes, ReactNode } from "react";
+import { ButtonHTMLAttributes, ReactNode, useEffect, useState } from "react";
 
 // ─── Button ─────────────────────────────────────────────────────────────────
 
@@ -19,10 +19,28 @@ const btnStyles: Record<BtnVariant, string> = {
   soft: "bg-[#E8E3D5] text-[#2F3A28] hover:bg-[#E8E3D5]",
 };
 
-export function Btn({ children, variant = "primary", className = "", ...props }: BtnProps) {
-  const base = "px-5 py-3 rounded-full font-medium transition-all active:scale-95 inline-flex items-center gap-2 text-sm tracking-wide";
+export function Btn({ children, variant = "primary", className = "", onClick, ...props }: BtnProps) {
+  const base = "relative overflow-hidden px-5 py-3 rounded-full font-medium transition-all active:scale-95 inline-flex items-center gap-2 text-sm tracking-wide";
+
+  function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
+    // Haptic
+    navigator.vibrate?.(10);
+    // Ripple
+    const btn = e.currentTarget;
+    const r = document.createElement("span");
+    r.className = "ky-ripple-span";
+    const size = Math.max(btn.offsetWidth, btn.offsetHeight);
+    const rect = btn.getBoundingClientRect();
+    r.style.width = r.style.height = `${size}px`;
+    r.style.left = `${e.clientX - rect.left - size / 2}px`;
+    r.style.top = `${e.clientY - rect.top - size / 2}px`;
+    btn.appendChild(r);
+    r.addEventListener("animationend", () => r.remove());
+    onClick?.(e);
+  }
+
   return (
-    <button {...props} className={`${base} ${btnStyles[variant]} ${className}`}>
+    <button {...props} onClick={handleClick} className={`${base} ${btnStyles[variant]} ${className}`}>
       {children}
     </button>
   );
@@ -64,25 +82,18 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
 
 // ─── Modal ───────────────────────────────────────────────────────────────────
 
-export function Modal({
-  open,
-  onClose,
-  title,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}) {
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const [mountKey, setMountKey] = useState(0);
+  useEffect(() => { if (open) setMountKey((k) => k + 1); }, [open]);
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 bg-[#10210F]/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
+      className="ky-fade-in fixed inset-0 bg-[#10210F]/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="bg-[#FFFDF8] w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl"
+        key={mountKey}
+        className="ky-spring-up bg-[#FFFDF8] w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 bg-[#FFFDF8] px-6 pt-6 pb-4 border-b border-[#2F3A28]/10 flex items-center justify-between">
@@ -103,10 +114,12 @@ export function Card({
   children,
   className = "",
   onClick,
+  style,
 }: {
   children: ReactNode;
   className?: string;
   onClick?: () => void;
+  style?: React.CSSProperties;
 }) {
   return (
     <div
@@ -114,6 +127,7 @@ export function Card({
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
+      style={style}
       className={`bg-[#FFFDF8] rounded-2xl p-5 border border-[#2F3A28]/10 ${
         onClick ? "cursor-pointer hover:border-[#2F3A28]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5F8D34]" : ""
       } ${className}`}

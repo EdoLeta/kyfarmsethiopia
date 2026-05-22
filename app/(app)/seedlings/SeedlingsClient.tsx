@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/components/ui";
@@ -60,6 +60,21 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
   const supabase = createClient();
   const router = useRouter();
   const { t } = useLanguage();
+
+  // Sliding filter chip indicator
+  const chipRowRef = useRef<HTMLDivElement>(null);
+  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [sliderStyle, setSliderStyle] = useState({ left: 0, width: 0 });
+
+  useEffect(() => {
+    const activeIndex = STATUS_FILTERS.indexOf(filter);
+    const chip = chipRefs.current[activeIndex];
+    const row = chipRowRef.current;
+    if (!chip || !row) return;
+    const rowRect = row.getBoundingClientRect();
+    const chipRect = chip.getBoundingClientRect();
+    setSliderStyle({ left: chipRect.left - rowRect.left + row.scrollLeft, width: chipRect.width });
+  }, [filter]);
 
   const statusLabel = (s: string) => {
     if (s === "All") return t.seedlings.filterAll;
@@ -155,15 +170,19 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
       {seedlings.length > 0 && (
         <>
           {/* Filter chips */}
-          <div className="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 scrollbar-hide">
-            {STATUS_FILTERS.map((s) => (
+          <div ref={chipRowRef} className="relative flex gap-2 overflow-x-auto pb-1 -mx-5 px-5 scrollbar-hide">
+            {/* Sliding pill background */}
+            <div
+              className="absolute top-0 h-full bg-[#2F3A28] rounded-full pointer-events-none transition-all duration-250"
+              style={{ left: sliderStyle.left + 20, width: sliderStyle.width, transitionTimingFunction: 'cubic-bezier(0.22,1,0.36,1)' }}
+            />
+            {STATUS_FILTERS.map((s, idx) => (
               <button
                 key={s}
+                ref={(el) => { chipRefs.current[idx] = el; }}
                 onClick={() => setFilter(s)}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
-                  filter === s
-                    ? "bg-[#2F3A28] text-[#F7F5ED]"
-                    : "bg-[#E8E3D5] text-[#2F3A28]/70 hover:bg-[#E8E3D5]"
+                className={`relative flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap z-10 ${
+                  filter === s ? "text-[#F7F5ED]" : "bg-[#E8E3D5] text-[#2F3A28]/70 hover:bg-[#E8E3D5]"
                 }`}
               >
                 {statusLabel(s)} {counts[s] > 0 && <span className="opacity-60 ml-0.5">{counts[s]}</span>}
@@ -196,8 +215,9 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
             {visible.length === 0 && (
               <p className="text-center text-sm text-[#2F3A28]/50 py-8">{t.seedlings.emptyFilter(statusLabel(filter))}</p>
             )}
-            {visible.map((s) => {
+            {visible.map((s, i) => {
               const days = s.ready ? daysBetween(today(), s.ready) : null;
+              const isOverdue = days !== null && days < 0;
               const readyLabel = days === null
                 ? t.seedlings.noDate
                 : days < 0 ? t.seedlings.overdue
@@ -205,7 +225,7 @@ export function SeedlingsClient({ farmId, seedlings: initial, autoOpen }: { farm
                 : t.seedlings.daysToReady(days);
               const isReady = days !== null && days <= 7;
               return (
-                <Card key={s.id} onClick={() => setPreview(s)}>
+                <Card key={s.id} onClick={() => setPreview(s)} className={`ky-slide-up${isOverdue ? " ky-shake" : ""}`} style={{ animationDelay: `${i * 0.06}s` }}>
                   <div className="flex items-start gap-3">
                     {s.photo_url && (
                       <img src={s.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />

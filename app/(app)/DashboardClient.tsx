@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { today, daysBetween } from "@/lib/dates";
@@ -86,6 +86,27 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
     }
   });
 
+  const [displayValues, setDisplayValues] = useState<(number | string)[]>(tiles.map(() => 0));
+
+  useEffect(() => {
+    tiles.forEach((tile, i) => {
+      if (typeof tile.value !== "number") {
+        setDisplayValues((prev) => { const n = [...prev]; n[i] = tile.value; return n; });
+        return;
+      }
+      const target = tile.value as number;
+      const duration = 700;
+      const start = performance.now();
+      const update = (now: number) => {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        setDisplayValues((prev) => { const n = [...prev]; n[i] = Math.round(ease * target); return n; });
+        if (p < 1) requestAnimationFrame(update);
+      };
+      requestAnimationFrame(update);
+    });
+  }, []);
+
   const dateStr = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   return (
@@ -98,17 +119,17 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className="active:scale-95 transition-transform duration-100 block">
+        {tiles.map((tile, i) => (
+          <Link key={tile.label} href={tile.href} className="ky-slide-up active:scale-95 transition-transform duration-100 block" style={{ animationDelay: `${i * 0.07}s` }}>
             <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#F7F5ED]">
-              <div className="absolute top-3 right-3 opacity-15" style={{ color: t.tint }}>
-                <t.icon size={44} strokeWidth={1.5} />
+              <div className="absolute top-3 right-3 opacity-15" style={{ color: tile.tint }}>
+                <tile.icon size={44} strokeWidth={1.5} />
               </div>
-              <p className="text-xs uppercase tracking-wider text-[#2F3A28]/50">{t.label}</p>
-              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in t ? (t.netPositive ? "text-[#5F8D34]" : "text-[#2F3A28]") : "text-[#10210F]"}`}>{t.value}</p>
-              <p className="text-xs text-[#2F3A28]/60 mt-1 truncate">{t.sub}</p>
+              <p className="text-xs uppercase tracking-wider text-[#2F3A28]/50">{tile.label}</p>
+              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in tile ? (tile.netPositive ? "text-[#5F8D34]" : "text-[#2F3A28]") : "text-[#10210F]"}`}>{displayValues[i]}</p>
+              <p className="text-xs text-[#2F3A28]/60 mt-1 truncate">{tile.sub}</p>
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#2F3A28]/8">
-                <span className="text-xs font-medium text-[#2F3A28]/50">{t.action}</span>
+                <span className="text-xs font-medium text-[#2F3A28]/50">{tile.action}</span>
                 <ChevronRight size={14} className="text-[#2F3A28]/40" />
               </div>
             </Card>
@@ -126,8 +147,8 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
             { icon: Beef,       label: t.dashboard.addAnimalUpdate,  href: "/livestock?open=new",  tint: "#A94E2D" },
             { icon: Hexagon,    label: t.dashboard.logHoneyHarvest,  href: "/hives?open=harvest",  tint: "#C99613" },
             { icon: DollarSign, label: t.dashboard.addSaleOrExpense, href: "/sales?open=new",      tint: "#2F3A28" },
-          ].map((a) => (
-            <Link key={a.label} href={a.href} className="active:scale-95 transition-transform duration-100 block">
+          ].map((a, i) => (
+            <Link key={a.label} href={a.href} className="ky-slide-up active:scale-95 transition-transform duration-100 block" style={{ animationDelay: `${0.28 + i * 0.07}s` }}>
               <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center gap-3 hover:border-[#2F3A28]/30 transition-colors h-full">
                 <div className="w-9 h-9 rounded-full bg-[#E8E3D5] flex items-center justify-center flex-shrink-0" style={{ color: a.tint }}>
                   <a.icon size={18} />

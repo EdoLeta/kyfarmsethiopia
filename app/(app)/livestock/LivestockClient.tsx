@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Empty, Field, Input, Modal, Select, Textarea } from "@/components/ui";
@@ -233,6 +233,17 @@ export function LivestockClient({
     ? estimateWeight(Number(measForm.heart_girth), Number(measForm.body_length), measForm.unit)
     : null;
 
+  // Weight bounce on change
+  const [weightBounceKey, setWeightBounceKey] = useState(0);
+  const prevWeightRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (previewWeight && previewWeight.kg !== prevWeightRef.current) {
+      setWeightBounceKey((k) => k + 1);
+      prevWeightRef.current = previewWeight.kg;
+    }
+  }, [previewWeight?.kg]);
+
   // Measurements for the currently-open animal panel
   const animalMeas = measAnimal
     ? measurements.filter((m) => m.livestock_id === measAnimal.id).sort((a, b) => b.date.localeCompare(a.date))
@@ -254,14 +265,14 @@ export function LivestockClient({
       )}
 
       <div className="space-y-3">
-        {livestock.map((a) => {
+        {livestock.map((a, i) => {
           const gain = (a.current_weight ?? 0) - (a.purchase_weight ?? 0);
           const days = a.purchased ? (daysBetween(a.purchased, today()) || 1) : 1;
           const adg = (gain / days).toFixed(2);
           const progress = a.target_weight ? Math.min(100, ((a.current_weight ?? 0) / a.target_weight) * 100) : 0;
           const measCount = measurements.filter((m) => m.livestock_id === a.id).length;
           return (
-            <Card key={a.id}>
+            <Card key={a.id} className="ky-slide-up" style={{ animationDelay: `${i * 0.07}s` }}>
               <div className="flex items-start gap-3 mb-3">
                 {a.photo_url && (
                   <img src={a.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
@@ -459,7 +470,7 @@ export function LivestockClient({
         {previewWeight && (
           <div className="mb-4 px-4 py-3 rounded-2xl bg-[#E8E3D5] text-center">
             <p className="text-xs uppercase tracking-wider text-[#2F3A28]/60 mb-0.5">{t.fattening.estWeight}</p>
-            <p className="font-serif text-2xl text-[#10210F]">{previewWeight.kg} kg</p>
+            <p key={weightBounceKey} className="ky-bounce font-serif text-2xl text-[#10210F]">{previewWeight.kg} kg</p>
             <p className="text-xs text-[#2F3A28]/50">{previewWeight.lb} lb</p>
           </div>
         )}

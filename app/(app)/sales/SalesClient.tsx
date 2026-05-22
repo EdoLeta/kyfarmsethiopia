@@ -194,8 +194,8 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
             primaryAction={{ label: t.sales.addSale, onClick: openNewSale }}
           />
         )}
-        {tab === "sales" && sales.map((s) => (
-          <Card key={s.id} onClick={() => openEditSale(s)} className="!py-3">
+        {tab === "sales" && sales.map((s, i) => (
+          <Card key={s.id} onClick={() => openEditSale(s)} className="!py-3 ky-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-[#10210F] font-medium">{s.product || (s.category ? saleCatLabel(s.category) : t.sales.saleDefault)}</p>
@@ -212,8 +212,8 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
             primaryAction={{ label: t.sales.addExpense, onClick: openNewExp }}
           />
         )}
-        {tab === "expenses" && expenses.map((e) => (
-          <Card key={e.id} onClick={() => openEditExp(e)} className="!py-3">
+        {tab === "expenses" && expenses.map((e, i) => (
+          <Card key={e.id} onClick={() => openEditExp(e)} className="!py-3 ky-slide-up" style={{ animationDelay: `${i * 0.05}s` }}>
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-[#10210F] font-medium">{e.item_description || expCatLabel(e.category)}</p>

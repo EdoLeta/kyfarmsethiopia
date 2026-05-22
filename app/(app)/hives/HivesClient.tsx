@@ -152,11 +152,11 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       <div>
         <h2 className="font-serif text-xl text-[#10210F] mb-3">{t.hives.hivesSection}</h2>
         <div className="space-y-3">
-        {hives.map((h) => {
+        {hives.map((h, i) => {
           const since = h.last_inspection ? daysBetween(h.last_inspection, today()) : null;
           const overdue = since !== null && since > 14;
           return (
-            <Card key={h.id} onClick={() => { setForm({ name: h.name, location: h.location ?? "", queen_age: h.queen_age ?? "", last_inspection: h.last_inspection ?? today(), health: h.health, notes: h.notes ?? "", photo_url: h.photo_url }); setEditing(h.id); }}>
+            <Card key={h.id} className="ky-slide-up" style={{ animationDelay: `${i * 0.07}s` }} onClick={() => { setForm({ name: h.name, location: h.location ?? "", queen_age: h.queen_age ?? "", last_inspection: h.last_inspection ?? today(), health: h.health, notes: h.notes ?? "", photo_url: h.photo_url }); setEditing(h.id); }}>
               <div className="flex items-start gap-3">
                 {h.photo_url && (
                   <img src={h.photo_url} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
@@ -187,8 +187,8 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         <div className="pt-2">
           <h2 className="font-serif text-xl text-[#10210F] mb-3">{t.hives.recentHarvests}</h2>
           <div className="space-y-2">
-            {harvests.map((h) => (
-              <Card key={h.id} className="!py-3 flex items-center justify-between text-sm">
+            {harvests.map((h, i) => (
+              <Card key={h.id} className={`!py-3 ky-slide-up flex items-center justify-between text-sm`} style={{ animationDelay: `${(hives.length + i) * 0.06}s` }}>
                 <div>
                   <p className="text-[#10210F] font-medium">{h.kg} kg · {h.jars ?? 0} {t.hives.jars}</p>
                   <p className="text-xs text-[#2F3A28]/60">{h.hive_name} · {fmtDate(h.date)}{h.batch_code ? ` · ${t.hives.batchLabel} ${h.batch_code}` : ""}</p>

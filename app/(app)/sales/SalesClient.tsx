@@ -11,6 +11,9 @@ import { offlineInsert } from "@/lib/offlineQueue";
 import { useLanguage } from "@/lib/LanguageContext";
 
 type Sale = { id: string; date: string; product: string | null; qty: number | null; amount_etb: number; customer: string | null; category: string | null; notes: string | null };
+type LivestockAnimal = { id: string; tag: string };
+type SeedlingItem = { id: string; variety: string };
+type HiveItem = { id: string; name: string };
 type Expense = { id: string; date: string; category: string; item_description: string | null; amount_etb: number; notes: string | null };
 
 const EXPENSE_CATEGORIES = ["Feed", "Seeds & Fertilizer", "Hive Equipment", "Fuel", "Veterinary/Medical", "Utilities/Other"] as const;
@@ -19,7 +22,7 @@ type ExpCat = typeof EXPENSE_CATEGORIES[number];
 const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "", category: "Plants", notes: "" });
 const emptyExp = () => ({ date: today(), category: "Feed", item_description: "", amount_etb: "", notes: "" });
 
-export function SalesClient({ farmId, sales: initial, expenses: initialExp, autoOpen }: { farmId: string; sales: Sale[]; expenses: Expense[]; autoOpen?: string }) {
+export function SalesClient({ farmId, sales: initial, expenses: initialExp, livestock, seedlings, hives, autoOpen }: { farmId: string; sales: Sale[]; expenses: Expense[]; livestock: LivestockAnimal[]; seedlings: SeedlingItem[]; hives: HiveItem[]; autoOpen?: string }) {
   const [sales, setSales] = useState(initial);
   const [expenses, setExpenses] = useState(initialExp);
   const [tab, setTab] = useState<"sales" | "expenses">("sales");
@@ -182,9 +185,11 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
         ))}
       </div>
 
-      <Btn onClick={tab === "sales" ? openNewSale : openNewExp} className="w-full justify-center">
-        <Plus size={18} /> {tab === "sales" ? t.sales.addSale : t.sales.addExpense}
-      </Btn>
+      {((tab === "sales" && sales.length > 0) || (tab === "expenses" && expenses.length > 0)) && (
+        <Btn onClick={tab === "sales" ? openNewSale : openNewExp} className="w-full justify-center">
+          <Plus size={18} /> {tab === "sales" ? t.sales.addSale : t.sales.addExpense}
+        </Btn>
+      )}
 
       <div className="space-y-2">
         {tab === "sales" && sales.length === 0 && (
@@ -229,7 +234,7 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
       <Modal open={!!editing && isSaleEditing} onClose={close} title={editing === "new-sale" ? t.forms.recordSale : t.forms.editSale}>
         <Field label={t.sales.amountLabel(currency)} required error={errors.amount_etb}><Input type="number" min="0" step="0.01" value={saleForm.amount_etb} onChange={(e) => sf("amount_etb", e.target.value)} placeholder="0" /></Field>
         <Field label={t.sales.categoryLabel}>
-          <Select value={saleForm.category} onChange={(e) => sf("category", e.target.value)}>
+          <Select value={saleForm.category} onChange={(e) => { sf("category", e.target.value); sf("product", ""); }}>
             <option value="Plants">{t.sales.catPlants}</option>
             <option value="Honey">{t.sales.catHoney}</option>
             <option value="Livestock">{t.sales.catLivestock}</option>
@@ -237,7 +242,30 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, auto
           </Select>
         </Field>
         <Field label={t.forms.date}><Input type="date" value={saleForm.date} onChange={(e) => sf("date", e.target.value)} /></Field>
-        <Field label={t.sales.relatedItem}><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder={t.sales.productPlaceholder} maxLength={100} /></Field>
+        {saleForm.category === "Plants" && seedlings.length > 0 ? (
+          <Field label={t.sales.itemLabel}>
+            <Select value={saleForm.product} onChange={(e) => sf("product", e.target.value)}>
+              <option value="">{t.sales.selectSeedling}</option>
+              {seedlings.map((s) => <option key={s.id} value={s.variety}>{s.variety}</option>)}
+            </Select>
+          </Field>
+        ) : saleForm.category === "Honey" && hives.length > 0 ? (
+          <Field label={t.sales.itemLabel}>
+            <Select value={saleForm.product} onChange={(e) => sf("product", e.target.value)}>
+              <option value="">{t.sales.selectHive}</option>
+              {hives.map((h) => <option key={h.id} value={h.name}>{h.name}</option>)}
+            </Select>
+          </Field>
+        ) : saleForm.category === "Livestock" && livestock.length > 0 ? (
+          <Field label={t.sales.itemLabel}>
+            <Select value={saleForm.product} onChange={(e) => sf("product", e.target.value)}>
+              <option value="">{t.sales.selectAnimal}</option>
+              {livestock.map((a) => <option key={a.id} value={a.tag}>{a.tag}</option>)}
+            </Select>
+          </Field>
+        ) : (
+          <Field label={t.sales.relatedItem}><Input value={saleForm.product} onChange={(e) => sf("product", e.target.value)} placeholder={t.sales.productPlaceholder} maxLength={100} /></Field>
+        )}
         <Field label={t.forms.notes}><Input value={saleForm.notes} onChange={(e) => sf("notes", e.target.value)} placeholder={t.forms.anyNotes} maxLength={300} /></Field>
         {errors._ && <p className="text-sm text-[#A94E2D] mb-2">{errors._}</p>}
         <div className="flex gap-2 mt-2">

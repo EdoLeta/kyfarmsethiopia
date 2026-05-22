@@ -85,6 +85,7 @@ export function LivestockClient({
   const [measurements, setMeasurements] = useState(initialMeas);
   const [editing, setEditing] = useState<string | null>(null);
   const [weightAnimal, setWeightAnimal] = useState<Animal | null>(null);
+  const [weightHistAnimal, setWeightHistAnimal] = useState<Animal | null>(null);
   const [measAnimal, setMeasAnimal] = useState<Animal | null>(null);
   const [measEditing, setMeasEditing] = useState<string | null>(null); // meas id | "new" | null
   const [form, setForm] = useState<ReturnType<typeof emptyAnimal>>(emptyAnimal());
@@ -167,6 +168,7 @@ export function LivestockClient({
     setLivestock((p) => p.map((a) => a.id === weightAnimal.id ? { ...a, current_weight: Number(weightForm.weight) } : a));
     setWeightForm({ date: today(), weight: "" });
     setWeightAnimal(null);
+    // keep weightHistAnimal open so user can see the updated history
     setSaving(false);
     if (!wQueued) router.refresh();
   }
@@ -296,7 +298,7 @@ export function LivestockClient({
                         </span>
                       )}
                     </Btn>
-                    <Btn variant="soft" aria-label={`Log weight for ${a.tag}`} onClick={() => { setWeightAnimal(a); setWeightForm({ date: today(), weight: "" }); }} className="!px-3 !py-2">
+                    <Btn variant="soft" aria-label={`Weight history for ${a.tag}`} onClick={() => setWeightHistAnimal(a)} className="!px-3 !py-2">
                       <Weight size={16} />
                     </Btn>
                   </div>
@@ -352,7 +354,57 @@ export function LivestockClient({
         </div>
       </Modal>
 
-      {/* Weight log modal */}
+      {/* Weight log history modal */}
+      <Modal
+        open={!!weightHistAnimal && !weightAnimal}
+        onClose={() => setWeightHistAnimal(null)}
+        title={weightHistAnimal ? t.livestock.logWeightTitle(weightHistAnimal.tag) : ""}
+      >
+        <Btn
+          onClick={() => { setWeightAnimal(weightHistAnimal); setWeightForm({ date: today(), weight: "" }); }}
+          className="w-full justify-center mb-4"
+        >
+          <Plus size={18} /> {t.livestock.logNewWeight}
+        </Btn>
+        {(() => {
+          const logs = weightLogs
+            .filter((l) => l.livestock_id === weightHistAnimal?.id)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          if (logs.length === 0) return (
+            <p className="text-center text-sm text-[#2F3A28]/50 py-6">{t.livestock.noWeightLogs}</p>
+          );
+          return (
+            <div className="rounded-2xl bg-[#FFFDF8] border border-[#2F3A28]/10 overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-[#2F3A28]/10 text-xs uppercase tracking-wider text-[#2F3A28]/50">
+                    <th className="text-left px-3 py-2.5">{t.forms.date}</th>
+                    <th className="text-right px-3 py-2.5">{t.livestock.weightKg}</th>
+                    <th className="text-right px-3 py-2.5">{t.livestock.changeKg}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#2F3A28]/8">
+                  {logs.map((l, idx) => {
+                    const prev = logs[idx + 1];
+                    const change = prev ? l.weight - prev.weight : null;
+                    return (
+                      <tr key={l.id}>
+                        <td className="px-3 py-2.5 text-[#10210F] whitespace-nowrap">{fmtDate(l.date)}</td>
+                        <td className="px-3 py-2.5 text-right font-medium text-[#10210F] whitespace-nowrap">{l.weight} kg</td>
+                        <td className={`px-3 py-2.5 text-right whitespace-nowrap ${change === null ? "text-[#2F3A28]/40" : change >= 0 ? "text-[#5F8D34]" : "text-[#A94E2D]"}`}>
+                          {change === null ? "—" : `${change >= 0 ? "+" : ""}${change.toFixed(1)} kg`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
+      </Modal>
+
+      {/* Weight log form modal */}
       <Modal open={!!weightAnimal} onClose={() => setWeightAnimal(null)} title={weightAnimal ? t.livestock.logWeightTitle(weightAnimal.tag) : ""}>
         <Field label={t.forms.date}><Input type="date" value={weightForm.date} onChange={(e) => setWeightForm((p) => ({ ...p, date: e.target.value }))} /></Field>
         <Field label={t.livestock.weightKg}><Input type="number" min="1" step="0.1" value={weightForm.weight} onChange={(e) => setWeightForm((p) => ({ ...p, weight: e.target.value }))} placeholder="385" /></Field>

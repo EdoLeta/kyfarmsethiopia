@@ -111,7 +111,11 @@
       "Bash(git -C /Users/edosaleta/ky-farms add app/globals.css CLAUDE.md summarize-project.sh)",
       "Bash(git -C /Users/edosaleta/ky-farms commit -m ' *)",
       "Bash(grep -o \"#[0-9a-fA-F]\\\\{3,6\\\\}\")",
-      "Bash(grep -iv \"^#[0-9a-fA-F]\\\\{3\\\\}$\")"
+      "Bash(grep -iv \"^#[0-9a-fA-F]\\\\{3\\\\}$\")",
+      "Bash(git rm *)",
+      "mcp__Claude_in_Chrome__list_connected_browsers",
+      "Bash(node /Users/edosaleta/ky-farms/node_modules/typescript/bin/tsc --noEmit)",
+      "Bash(/Users/edosaleta/.nvm/versions/node/v24.14.0/bin/npx tsc *)"
     ]
   }
 }

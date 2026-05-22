@@ -95,8 +95,10 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
       notes: harvestForm.notes || null,
       photo_url: harvestForm.photo_url,
     };
-    const { data, queued } = await offlineInsert<Harvest>(supabase, "harvests", payload);
+    const { data, error, queued } = await offlineInsert<Harvest>(supabase, "harvests", payload);
+    if (error) { setErrors({ harvest: error }); setSaving(false); return; }
     if (data) setHarvests((p) => [data, ...p]);
+    setErrors({});
     setHarvestForm(emptyHarvest(hives));
     setSaving(false);
     setHarvestOpen(false);
@@ -233,6 +235,7 @@ export function HivesClient({ farmId, hives: initial, harvests: initialHarvests,
         <Field label={t.forms.photo}>
           <PhotoUpload farmId={farmId} entity="harvests" value={harvestForm.photo_url} onChange={(url) => setHarvestForm((p) => ({ ...p, photo_url: url }))} />
         </Field>
+        {errors.harvest && <p className="text-sm text-[#A94E2D] mb-2">{errors.harvest}</p>}
         <Btn onClick={saveHarvest} disabled={saving} className="w-full justify-center mt-4"><Check size={18} /> {saving ? t.forms.saving : t.forms.save}</Btn>
       </Modal>
     </div>

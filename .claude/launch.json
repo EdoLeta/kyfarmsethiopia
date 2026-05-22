@@ -7,6 +7,12 @@
       "runtimeArgs": ["dev.sh"],
       "port": 3000,
       "autoPort": false
+    },
+    {
+      "name": "animation-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/tmp/ky-demo-server.mjs"],
+      "port": 3002
     }
   ]
 }

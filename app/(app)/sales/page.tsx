@@ -13,11 +13,14 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
 
   const farmId = membership!.farm_id;
 
-  const [{ data: sales }, { data: expenses }] = await Promise.all([
+  const [{ data: sales }, { data: expenses }, { data: livestock }, { data: seedlings }, { data: hives }] = await Promise.all([
     supabase.from("sales").select("*").eq("farm_id", farmId).order("date", { ascending: false }),
     supabase.from("expenses").select("*").eq("farm_id", farmId).order("date", { ascending: false }),
+    supabase.from("livestock").select("id, tag").eq("farm_id", farmId).order("tag"),
+    supabase.from("seedlings").select("id, variety").eq("farm_id", farmId).order("variety"),
+    supabase.from("hives").select("id, name").eq("farm_id", farmId).order("name"),
   ]);
 
   const { open } = await searchParams;
-  return <SalesClient farmId={farmId} sales={sales ?? []} expenses={expenses ?? []} autoOpen={open} />;
+  return <SalesClient farmId={farmId} sales={sales ?? []} expenses={expenses ?? []} livestock={livestock ?? []} seedlings={seedlings ?? []} hives={hives ?? []} autoOpen={open} />;
 }

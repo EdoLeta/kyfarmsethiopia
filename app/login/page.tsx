@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Leaf, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-const GUEST_MODE = process.env.NEXT_PUBLIC_GUEST_MODE === "true";
+const GUEST_MODE = true; // set to false to hide the guest button
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");

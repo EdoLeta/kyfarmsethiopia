@@ -91,8 +91,8 @@ export function LogClient({
 }) {
   const [step, setStep] = useState<Step>("idle");
   const [text, setText] = useState("");
-  const [form, setForm] = useState<Record<string, string>>({});
-  const [draft, setDraft] = useState<AiDraft | null>(null);
+  const [forms, setForms] = useState<Record<string, string>[]>([]);
+  const [drafts, setDrafts] = useState<AiDraft[]>([]);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
   // Language used for voice transcription — Whisper needs an explicit hint for Amharic
@@ -117,8 +117,40 @@ export function LogClient({
   const { t } = useLanguage();
   const todayStr = today();
 
-  function ff(k: string, v: string) {
-    setForm((p) => ({ ...p, [k]: v }));
+  function ff(k: string, v: string, idx: number) {
+    setForms((prev) => {
+      const next = [...prev];
+      next[idx] = { ...next[idx], [k]: v };
+      return next;
+    });
+  }
+
+  // Build the initial editable form state from one AI draft
+  function buildInitialForm(d: AiDraft): Record<string, string> {
+    const f: Record<string, string> = {};
+    for (const [k, v] of Object.entries(d.fields ?? {})) {
+      if (v !== null && v !== undefined) f[k] = String(v);
+    }
+    if (!f.date) f.date = todayStr;
+    if (!f.last_inspection_date) f.last_inspection_date = todayStr;
+
+    if (d.intent === "weight_log" && f.livestock_id && !f.livestock_tag) {
+      const found = livestock.find((l) => l.id === f.livestock_id);
+      if (found) f.livestock_tag = found.tag;
+    }
+    if (
+      (d.intent === "hive_inspection" || d.intent === "harvest") &&
+      f.hive_id &&
+      !f.hive_name
+    ) {
+      const found = hives.find((h) => h.id === f.hive_id);
+      if (found) f.hive_name = found.name;
+    }
+    if (d.intent === "seedling_update" && f.seedling_id && !f.variety) {
+      const found = seedlings.find((s) => s.id === f.seedling_id);
+      if (found) f.variety = found.variety;
+    }
+    return f;
   }
 
   // ─── Recording ─────────────────────────────────────────────────────────────
@@ -232,135 +264,115 @@ export function LogClient({
       return;
     }
 
-    const parsed = await res.json() as AiDraft;
+    const raw = await res.json() as AiDraft | AiDraft[];
+    const all: AiDraft[] = Array.isArray(raw) ? raw : [raw];
 
-    if (!parsed.intent || parsed.intent === "journal") {
+    // Drop journal entries — keep only actionable records
+    const valid = all.filter((d) => d.intent && d.intent !== "journal");
+    if (valid.length === 0) {
       setError(t.log.unknownIntent);
       setStep("idle");
       return;
     }
 
-    // Build initial form state from AI fields
-    const f: Record<string, string> = {};
-    for (const [k, v] of Object.entries(parsed.fields ?? {})) {
-      if (v !== null && v !== undefined) f[k] = String(v);
-    }
-    if (!f.date) f.date = todayStr;
-    if (!f.last_inspection_date) f.last_inspection_date = todayStr;
-
-    // Resolve names from IDs when the model only returned the ID
-    if (parsed.intent === "weight_log" && f.livestock_id && !f.livestock_tag) {
-      const found = livestock.find((l) => l.id === f.livestock_id);
-      if (found) f.livestock_tag = found.tag;
-    }
-    if (
-      (parsed.intent === "hive_inspection" || parsed.intent === "harvest") &&
-      f.hive_id &&
-      !f.hive_name
-    ) {
-      const found = hives.find((h) => h.id === f.hive_id);
-      if (found) f.hive_name = found.name;
-    }
-    if (parsed.intent === "seedling_update" && f.seedling_id && !f.variety) {
-      const found = seedlings.find((s) => s.id === f.seedling_id);
-      if (found) f.variety = found.variety;
-    }
-
-    setForm(f);
-    setDraft(parsed);
+    setForms(valid.map(buildInitialForm));
+    setDrafts(valid);
     setStep("reviewing");
   }
 
   // ─── Saving ────────────────────────────────────────────────────────────────
 
+  async function saveOne(intent: Intent, form: Record<string, string>) {
+    if (intent === "expense") {
+      const { error: err } = await supabase.from("expenses").insert({
+        farm_id: farmId,
+        date: form.date || todayStr,
+        category: form.category || "Utilities/Other",
+        item_description: form.item_description || null,
+        amount_etb: parseFloat(form.amount_etb) || 0,
+        notes: form.notes || null,
+      });
+      if (err) throw new Error(err.message);
+
+    } else if (intent === "sale") {
+      const { error: err } = await supabase.from("sales").insert({
+        farm_id: farmId,
+        date: form.date || todayStr,
+        product: form.product || null,
+        qty: form.qty ? parseInt(form.qty) : null,
+        amount_etb: parseFloat(form.amount_etb) || 0,
+        category: form.category || "Other",
+        customer: form.customer || null,
+        notes: form.notes || null,
+      });
+      if (err) throw new Error(err.message);
+
+    } else if (intent === "weight_log") {
+      if (!form.livestock_id) throw new Error("Select an animal first");
+      const weight = parseFloat(form.weight_kg);
+      if (isNaN(weight) || weight <= 0) throw new Error("Enter a valid weight");
+
+      const { error: e1 } = await supabase.from("weight_logs").insert({
+        farm_id: farmId,
+        livestock_id: form.livestock_id,
+        date: form.date || todayStr,
+        weight,
+      });
+      if (e1) throw new Error(e1.message);
+      await supabase
+        .from("livestock")
+        .update({ current_weight: weight })
+        .eq("id", form.livestock_id);
+
+    } else if (intent === "hive_inspection") {
+      if (!form.hive_id) throw new Error("Select a hive first");
+      const { error: err } = await supabase
+        .from("hives")
+        .update({
+          last_inspection: form.last_inspection_date || todayStr,
+          health: form.health || "Good",
+          notes: form.notes || null,
+        })
+        .eq("id", form.hive_id);
+      if (err) throw new Error(err.message);
+
+    } else if (intent === "harvest") {
+      const kg = parseFloat(form.kg);
+      if (isNaN(kg) || kg <= 0) throw new Error("Enter a valid kg amount");
+      const { error: err } = await supabase.from("harvests").insert({
+        farm_id: farmId,
+        hive_id: form.hive_id || null,
+        hive_name: form.hive_name || null,
+        date: form.date || todayStr,
+        kg,
+        jars: form.jars ? parseInt(form.jars) : null,
+        notes: form.notes || null,
+      });
+      if (err) throw new Error(err.message);
+
+    } else if (intent === "seedling_update") {
+      if (!form.seedling_id) throw new Error("Select a seedling batch first");
+      const update: Record<string, unknown> = { notes: form.notes || null };
+      if (form.status) update.status = form.status;
+      if (form.qty) update.qty = parseInt(form.qty);
+      const { error: err } = await supabase
+        .from("seedlings")
+        .update(update)
+        .eq("id", form.seedling_id);
+      if (err) throw new Error(err.message);
+    }
+  }
+
   async function save() {
-    if (!draft) return;
+    if (!drafts.length) return;
     setError("");
     setStep("saving");
 
     try {
-      const intent = draft.intent;
-
-      if (intent === "expense") {
-        const { error: err } = await supabase.from("expenses").insert({
-          farm_id: farmId,
-          date: form.date || todayStr,
-          category: form.category || "Utilities/Other",
-          item_description: form.item_description || null,
-          amount_etb: parseFloat(form.amount_etb) || 0,
-          notes: form.notes || null,
-        });
-        if (err) throw new Error(err.message);
-
-      } else if (intent === "sale") {
-        const { error: err } = await supabase.from("sales").insert({
-          farm_id: farmId,
-          date: form.date || todayStr,
-          product: form.product || null,
-          qty: form.qty ? parseInt(form.qty) : null,
-          amount_etb: parseFloat(form.amount_etb) || 0,
-          category: form.category || "Other",
-          customer: form.customer || null,
-          notes: form.notes || null,
-        });
-        if (err) throw new Error(err.message);
-
-      } else if (intent === "weight_log") {
-        if (!form.livestock_id) throw new Error("Select an animal first");
-        const weight = parseFloat(form.weight_kg);
-        if (isNaN(weight) || weight <= 0) throw new Error("Enter a valid weight");
-
-        const { error: e1 } = await supabase.from("weight_logs").insert({
-          farm_id: farmId,
-          livestock_id: form.livestock_id,
-          date: form.date || todayStr,
-          weight,
-        });
-        if (e1) throw new Error(e1.message);
-        // Keep current_weight in sync
-        await supabase
-          .from("livestock")
-          .update({ current_weight: weight })
-          .eq("id", form.livestock_id);
-
-      } else if (intent === "hive_inspection") {
-        if (!form.hive_id) throw new Error("Select a hive first");
-        const { error: err } = await supabase
-          .from("hives")
-          .update({
-            last_inspection: form.last_inspection_date || todayStr,
-            health: form.health || "Good",
-            notes: form.notes || null,
-          })
-          .eq("id", form.hive_id);
-        if (err) throw new Error(err.message);
-
-      } else if (intent === "harvest") {
-        const kg = parseFloat(form.kg);
-        if (isNaN(kg) || kg <= 0) throw new Error("Enter a valid kg amount");
-        const { error: err } = await supabase.from("harvests").insert({
-          farm_id: farmId,
-          hive_id: form.hive_id || null,
-          hive_name: form.hive_name || null,
-          date: form.date || todayStr,
-          kg,
-          jars: form.jars ? parseInt(form.jars) : null,
-          notes: form.notes || null,
-        });
-        if (err) throw new Error(err.message);
-
-      } else if (intent === "seedling_update") {
-        if (!form.seedling_id) throw new Error("Select a seedling batch first");
-        const update: Record<string, unknown> = { notes: form.notes || null };
-        if (form.status) update.status = form.status;
-        if (form.qty) update.qty = parseInt(form.qty);
-        const { error: err } = await supabase
-          .from("seedlings")
-          .update(update)
-          .eq("id", form.seedling_id);
-        if (err) throw new Error(err.message);
+      // Save each detected record in sequence
+      for (let i = 0; i < drafts.length; i++) {
+        await saveOne(drafts[i].intent, forms[i]);
       }
-
       router.refresh();
       setStep("done");
     } catch (err) {
@@ -371,15 +383,20 @@ export function LogClient({
 
   function reset() {
     setText("");
-    setForm({});
-    setDraft(null);
+    setForms([]);
+    setDrafts([]);
     setError("");
     setStep("idle");
   }
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
-  if (step === "done" && draft) {
+  if (step === "done" && drafts.length > 0) {
+    const primary = drafts[0];
+    const savedLabel =
+      drafts.length === 1
+        ? `${INTENT_LABEL[primary.intent]} recorded`
+        : `${drafts.length} records saved`;
     return (
       <div className="flex flex-col items-center gap-6 pt-12 text-center">
         <div className="w-16 h-16 rounded-full bg-[#3d4a2a]/10 flex items-center justify-center">
@@ -387,13 +404,13 @@ export function LogClient({
         </div>
         <div>
           <p className="font-serif text-2xl text-[#2F3A28]">{t.log.saved}</p>
-          <p className="text-sm text-[#2F3A28]/60 mt-1">{INTENT_LABEL[draft.intent]} recorded</p>
+          <p className="text-sm text-[#2F3A28]/60 mt-1">{savedLabel}</p>
         </div>
         <div className="flex gap-3 flex-wrap justify-center">
           <Btn variant="ghost" onClick={reset}>
             {t.log.logAnother}
           </Btn>
-          <Btn onClick={() => router.push(INTENT_HREF[draft.intent])}>
+          <Btn onClick={() => router.push(INTENT_HREF[primary.intent])}>
             {t.log.viewRecord} <ArrowRight size={14} />
           </Btn>
         </div>
@@ -416,53 +433,81 @@ export function LogClient({
     );
   }
 
-  if (step === "reviewing" && draft) {
-    const conf = Math.round(draft.confidence * 100);
-    const lowConf = draft.confidence < 0.7;
-
+  if (step === "reviewing" && drafts.length > 0) {
     return (
       <div className="flex flex-col gap-5">
-        {/* Understanding header */}
+        {/* Section header */}
         <div>
           <p className="text-xs uppercase tracking-wider text-[#2F3A28]/50 font-semibold mb-1">
             {t.log.reviewTitle}
           </p>
-          <p className="text-sm text-[#2F3A28] leading-relaxed">{draft.understood}</p>
-          <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-            <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${INTENT_COLOR[draft.intent]}`}
-            >
-              {INTENT_LABEL[draft.intent]}
-            </span>
-            <span
-              className={`text-xs px-2.5 py-1 rounded-full font-medium ${lowConf ? "bg-[#c9952b]/15 text-[#c9952b]" : "bg-[#3d4a2a]/10 text-[#3d4a2a]"}`}
-            >
-              {conf}% {t.log.confidence}
-            </span>
-          </div>
-          {lowConf && (
-            <p className="mt-2 text-xs text-[#c9952b] flex items-center gap-1.5">
-              <AlertCircle size={12} className="flex-shrink-0" />
-              {t.log.lowConfidence}
+          {drafts.length > 1 && (
+            <p className="text-sm text-[#2F3A28]/60">
+              {drafts.length} records found — review each one below
             </p>
           )}
         </div>
 
-        {/* Editable form */}
-        <Card>
-          {draft.intent === "expense" && <ExpenseForm form={form} ff={ff} />}
-          {draft.intent === "sale" && <SaleForm form={form} ff={ff} />}
-          {draft.intent === "weight_log" && (
-            <WeightLogForm form={form} ff={ff} livestock={livestock} />
-          )}
-          {draft.intent === "hive_inspection" && (
-            <HiveInspectionForm form={form} ff={ff} hives={hives} />
-          )}
-          {draft.intent === "harvest" && <HarvestForm form={form} ff={ff} hives={hives} />}
-          {draft.intent === "seedling_update" && (
-            <SeedlingUpdateForm form={form} ff={ff} seedlings={seedlings} />
-          )}
-        </Card>
+        {/* One card per detected record */}
+        {drafts.map((draft, i) => {
+          const conf = Math.round(draft.confidence * 100);
+          const lowConf = draft.confidence < 0.7;
+          const bindFF = (k: string, v: string) => ff(k, v, i);
+
+          return (
+            <div key={i} className="flex flex-col gap-3">
+              {/* Intent header */}
+              <div>
+                <p className="text-sm text-[#2F3A28] leading-relaxed">{draft.understood}</p>
+                <div className="flex items-center gap-2 mt-2 flex-wrap">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${INTENT_COLOR[draft.intent]}`}
+                  >
+                    {INTENT_LABEL[draft.intent]}
+                  </span>
+                  <span
+                    className={`text-xs px-2.5 py-1 rounded-full font-medium ${lowConf ? "bg-[#c9952b]/15 text-[#c9952b]" : "bg-[#3d4a2a]/10 text-[#3d4a2a]"}`}
+                  >
+                    {conf}% {t.log.confidence}
+                  </span>
+                </div>
+                {lowConf && (
+                  <p className="mt-1.5 text-xs text-[#c9952b] flex items-center gap-1.5">
+                    <AlertCircle size={12} className="flex-shrink-0" />
+                    {t.log.lowConfidence}
+                  </p>
+                )}
+              </div>
+
+              {/* Editable form */}
+              <Card>
+                {draft.intent === "expense" && (
+                  <ExpenseForm form={forms[i]} ff={bindFF} />
+                )}
+                {draft.intent === "sale" && (
+                  <SaleForm form={forms[i]} ff={bindFF} />
+                )}
+                {draft.intent === "weight_log" && (
+                  <WeightLogForm form={forms[i]} ff={bindFF} livestock={livestock} />
+                )}
+                {draft.intent === "hive_inspection" && (
+                  <HiveInspectionForm form={forms[i]} ff={bindFF} hives={hives} />
+                )}
+                {draft.intent === "harvest" && (
+                  <HarvestForm form={forms[i]} ff={bindFF} hives={hives} />
+                )}
+                {draft.intent === "seedling_update" && (
+                  <SeedlingUpdateForm form={forms[i]} ff={bindFF} seedlings={seedlings} />
+                )}
+              </Card>
+
+              {/* Divider between records (not after last) */}
+              {i < drafts.length - 1 && (
+                <div className="border-t border-[#2F3A28]/10" />
+              )}
+            </div>
+          );
+        })}
 
         {error && (
           <p className="text-xs text-[#a04030] flex items-center gap-1.5">
@@ -475,7 +520,7 @@ export function LogClient({
             <RotateCcw size={13} /> {t.log.tryAgain}
           </Btn>
           <Btn onClick={save} className="flex-1">
-            {t.log.confirm}
+            {drafts.length > 1 ? `Confirm ${drafts.length} records` : t.log.confirm}
           </Btn>
         </div>
       </div>

@@ -25,14 +25,17 @@ Rules:
 - "ብር" or "birr" or "ETB" = amount_etb (numeric only, no commas).
 - Match livestock/hive/seedling names loosely to the provided farm context.
 - Use "journal" only if confidence is below 0.4 for all other intents.
+- If the input mentions multiple distinct actions (e.g. a weight log AND a sale), return one object per action. Maximum 4 objects.
 
-Response format:
-{
-  "intent": "<intent>",
-  "fields": { ...fields for that intent... },
-  "confidence": <0.0-1.0>,
-  "understood": "<one concise English sentence summarising what you parsed>"
-}`;
+Response format — always return a JSON ARRAY, even for a single record:
+[
+  {
+    "intent": "<intent>",
+    "fields": { ...fields for that intent... },
+    "confidence": <0.0-1.0>,
+    "understood": "<one concise English sentence summarising what you parsed>"
+  }
+]`;
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -87,7 +90,10 @@ export async function POST(req: NextRequest) {
   const cleaned = raw.replace(/^```(?:json)?\s*/m, "").replace(/\s*```$/m, "").trim();
 
   try {
-    return NextResponse.json(JSON.parse(cleaned));
+    let parsed = JSON.parse(cleaned);
+    // Normalise: Claude may still return a single object despite the prompt — wrap it
+    if (!Array.isArray(parsed)) parsed = [parsed];
+    return NextResponse.json(parsed);
   } catch {
     return NextResponse.json({ error: "parse_error", raw }, { status: 500 });
   }

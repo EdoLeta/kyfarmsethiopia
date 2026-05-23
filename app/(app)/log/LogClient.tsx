@@ -95,6 +95,8 @@ export function LogClient({
   const [draft, setDraft] = useState<AiDraft | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
+  // Language used for voice transcription — Whisper needs an explicit hint for Amharic
+  const [voiceLang, setVoiceLang] = useState<"en" | "am">("en");
 
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -150,7 +152,7 @@ export function LogClient({
         // Stream stays alive — don't stop tracks, so next tap needs no permission dialog
         const actualType = rec.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type: actualType });
-        await transcribe(blob, actualType);
+        await transcribe(blob, actualType, voiceLang);
       };
       rec.start(100);
       mediaRef.current = rec;
@@ -176,11 +178,12 @@ export function LogClient({
 
   // ─── Transcription ─────────────────────────────────────────────────────────
 
-  async function transcribe(blob: Blob, mimeType?: string) {
+  async function transcribe(blob: Blob, mimeType?: string, lang?: string) {
     // Use the correct extension so Whisper knows the format
     const ext = (mimeType ?? blob.type).includes("mp4") ? "m4a" : "webm";
     const fd = new FormData();
     fd.append("audio", blob, `recording.${ext}`);
+    if (lang) fd.append("lang", lang);
     const res = await fetch("/api/ai-transcribe", { method: "POST", body: fd });
 
     if (!res.ok) {
@@ -521,6 +524,26 @@ export function LogClient({
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) parse();
         }}
       />
+
+      {/* Voice language selector — Whisper needs an explicit hint for Amharic */}
+      <div className="flex items-center gap-2">
+        <span className="text-[11px] text-[#2F3A28]/50 uppercase tracking-wider font-medium">Voice</span>
+        <div className="flex rounded-full border border-[#2F3A28]/15 overflow-hidden text-xs font-medium">
+          {(["en", "am"] as const).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => setVoiceLang(lang)}
+              className={`px-3 py-1.5 transition-all ${
+                voiceLang === lang
+                  ? "bg-[#2F3A28] text-[#F7F5ED]"
+                  : "text-[#2F3A28]/60 hover:text-[#2F3A28]"
+              }`}
+            >
+              {lang === "en" ? "English" : "አማርኛ"}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="flex gap-3">
         <button

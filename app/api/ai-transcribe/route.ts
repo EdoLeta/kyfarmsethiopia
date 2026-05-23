@@ -19,11 +19,14 @@ export async function POST(req: NextRequest) {
   // Derive the correct file extension from the actual MIME type so Whisper
   // knows the format. Safari records as audio/mp4 → send as .m4a (Whisper accepts it).
   const ext = audio.type.includes("mp4") ? "m4a" : "webm";
+  const lang = formData.get("lang") as string | null;
 
   const whisperForm = new FormData();
-  // No language hint — Whisper auto-detects, which handles Amharic better than forcing "en"
   whisperForm.append("file", audio, `recording.${ext}`);
   whisperForm.append("model", "whisper-1");
+  // Explicit language hint dramatically improves Amharic accuracy.
+  // Without it, Whisper often misidentifies Amharic as another Semitic language.
+  if (lang) whisperForm.append("language", lang);
 
   const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
     method: "POST",

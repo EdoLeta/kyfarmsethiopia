@@ -280,9 +280,9 @@ const dict = {
     },
     log: {
       title: "Quick Log",
-      subtitle: "Speak or type a farm update — AI will figure out what to record",
+      subtitle: "Say or type what happened on the farm. AI reads it and fills in the right record for you to confirm.",
       placeholder: "e.g. \"We bought feed for 2,000 birr\" or \"Weighed the ox at 420 kg\" or \"Sold 10 flower pots\"",
-      parse: "Understand",
+      parse: "Draft record →",
       record: "Record voice",
       stop: "Stop recording",
       transcribing: "Converting speech…",
@@ -583,9 +583,9 @@ const dict = {
     },
     log: {
       title: "ፈጣን ምዝገባ",
-      subtitle: "ተናገሩ ወይም ይጻፉ — AI ምን መዝግብ እንደሆነ ይረዳል",
+      subtitle: "በእርሻ ላይ የሆነውን ይናገሩ ወይም ይጻፉ። AI ያነበዋል፣ ለማስቀመጥ ዝግጁ ረቂቅ ይሞላል።",
       placeholder: "ለምሳሌ «2000 ብር ለምግብ ገዛን» ወይም «ወይፈኑን 420 ኪ.ግ ሰነዳን»",
-      parse: "ተረዳ",
+      parse: "ረቂቅ ሠራ →",
       record: "ድምፅ ቅዳ",
       stop: "ቅዳ አቁም",
       transcribing: "ንግግር እየተቀየረ…",

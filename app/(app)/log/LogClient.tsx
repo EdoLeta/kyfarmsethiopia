@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Btn, Card, Field, Input, Select } from "@/components/ui";
@@ -99,6 +99,16 @@ export function LogClient({
   const mediaRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Keep the stream alive within this page visit so the browser doesn't
+  // re-ask for mic permission on every recording tap.
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // Release the mic when the user navigates away
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
 
   const supabase = createClient();
   const router = useRouter();
@@ -114,7 +124,11 @@ export function LogClient({
   async function startRecording() {
     setError("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Reuse existing stream so the browser doesn't ask for permission again
+      if (!streamRef.current) {
+        streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      const stream = streamRef.current;
 
       // Pick the best supported MIME type — Safari needs mp4, Chrome/Firefox prefer webm
       const mimeType =
@@ -122,7 +136,7 @@ export function LogClient({
         MediaRecorder.isTypeSupported("audio/webm")             ? "audio/webm" :
         MediaRecorder.isTypeSupported("audio/mp4;codecs=mp4a.40.2") ? "audio/mp4;codecs=mp4a.40.2" :
         MediaRecorder.isTypeSupported("audio/mp4")              ? "audio/mp4" :
-        "";                                                       // browser default
+        "";
 
       const rec = mimeType
         ? new MediaRecorder(stream, { mimeType })
@@ -133,8 +147,7 @@ export function LogClient({
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       rec.onstop = async () => {
-        stream.getTracks().forEach((tr) => tr.stop());
-        // Use the recorder's actual mimeType (may differ from what we requested)
+        // Stream stays alive — don't stop tracks, so next tap needs no permission dialog
         const actualType = rec.mimeType || mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type: actualType });
         await transcribe(blob, actualType);
@@ -145,6 +158,8 @@ export function LogClient({
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
       setStep("recording");
     } catch (err) {
+      // If the cached stream died (e.g. user revoked permission), clear it and surface the error
+      streamRef.current = null;
       if (err instanceof DOMException && err.name === "NotAllowedError") {
         setError(t.log.micPermissionDenied);
       } else {
@@ -176,15 +191,15 @@ export function LogClient({
     }
 
     const { text: transcript } = await res.json() as { text: string };
-    // Put transcript in textarea — user can review/edit before parsing
+    // Auto-parse immediately — no second tap needed after voice
     setText(transcript);
-    setStep("idle");
+    await parse(transcript);
   }
 
   // ─── Parsing ───────────────────────────────────────────────────────────────
 
-  async function parse() {
-    const txt = text.trim();
+  async function parse(override?: string) {
+    const txt = (override ?? text).trim();
     if (!txt) return;
     setError("");
     setStep("parsing");
@@ -515,7 +530,7 @@ export function LogClient({
           <Mic size={16} />
           {t.log.record}
         </button>
-        <Btn onClick={parse} disabled={!text.trim()} className="flex-1 justify-center">
+        <Btn onClick={() => parse()} disabled={!text.trim()} className="flex-1 justify-center">
           <Wand2 size={14} />
           {t.log.parse}
         </Btn>

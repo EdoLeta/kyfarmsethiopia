@@ -115,26 +115,41 @@ export function LogClient({
     setError("");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : "audio/webm";
-      const rec = new MediaRecorder(stream, { mimeType });
+
+      // Pick the best supported MIME type — Safari needs mp4, Chrome/Firefox prefer webm
+      const mimeType =
+        MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" :
+        MediaRecorder.isTypeSupported("audio/webm")             ? "audio/webm" :
+        MediaRecorder.isTypeSupported("audio/mp4;codecs=mp4a.40.2") ? "audio/mp4;codecs=mp4a.40.2" :
+        MediaRecorder.isTypeSupported("audio/mp4")              ? "audio/mp4" :
+        "";                                                       // browser default
+
+      const rec = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
       chunksRef.current = [];
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       rec.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
-        const blob = new Blob(chunksRef.current, { type: mimeType });
-        await transcribe(blob);
+        // Use the recorder's actual mimeType (may differ from what we requested)
+        const actualType = rec.mimeType || mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: actualType });
+        await transcribe(blob, actualType);
       };
       rec.start(100);
       mediaRef.current = rec;
       setSeconds(0);
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
       setStep("recording");
-    } catch {
-      setError(t.log.micPermissionDenied);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        setError(t.log.micPermissionDenied);
+      } else {
+        setError("Could not start recording. Try typing instead.");
+      }
     }
   }
 
@@ -146,9 +161,11 @@ export function LogClient({
 
   // ─── Transcription ─────────────────────────────────────────────────────────
 
-  async function transcribe(blob: Blob) {
+  async function transcribe(blob: Blob, mimeType?: string) {
+    // Use the correct extension so Whisper knows the format
+    const ext = (mimeType ?? blob.type).includes("mp4") ? "m4a" : "webm";
     const fd = new FormData();
-    fd.append("audio", blob, "recording.webm");
+    fd.append("audio", blob, `recording.${ext}`);
     const res = await fetch("/api/ai-transcribe", { method: "POST", body: fd });
 
     if (!res.ok) {

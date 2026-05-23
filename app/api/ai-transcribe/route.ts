@@ -16,9 +16,13 @@ export async function POST(req: NextRequest) {
   const audio = formData.get("audio") as File | null;
   if (!audio) return NextResponse.json({ error: "No audio file" }, { status: 400 });
 
+  // Derive the correct file extension from the actual MIME type so Whisper
+  // knows the format. Safari records as audio/mp4 → send as .m4a (Whisper accepts it).
+  const ext = audio.type.includes("mp4") ? "m4a" : "webm";
+
   const whisperForm = new FormData();
   // No language hint — Whisper auto-detects, which handles Amharic better than forcing "en"
-  whisperForm.append("file", audio, "recording.webm");
+  whisperForm.append("file", audio, `recording.${ext}`);
   whisperForm.append("model", "whisper-1");
 
   const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {

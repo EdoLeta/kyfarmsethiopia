@@ -39,7 +39,7 @@ export default async function LogPage() {
   const farmId = membership!.farm_id;
 
   const [{ data: livestock }, { data: hives }, { data: seedlings }] = await Promise.all([
-    supabase.from("livestock").select("id, tag").eq("farm_id", farmId).order("tag"),
+    supabase.from("livestock").select("id, tag, current_weight").eq("farm_id", farmId).order("tag"),
     supabase.from("hives").select("id, name").eq("farm_id", farmId).order("name"),
     supabase.from("seedlings").select("id, variety").eq("farm_id", farmId).order("variety"),
   ]);

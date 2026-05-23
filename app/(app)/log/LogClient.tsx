@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type Livestock = { id: string; tag: string };
+type Livestock = { id: string; tag: string; current_weight?: number | null };
 type Hive = { id: string; name: string };
 type Seedling = { id: string; variety: string };
 

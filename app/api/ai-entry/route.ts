@@ -24,7 +24,7 @@ Rules:
 - Omit fields you cannot determine — do not guess or invent values. Never hallucinate values for fields not mentioned.
 - Currency: "ብር", "birr", "ETB", or "euro" in this Ethiopian-farm context all mean Ethiopian Birr → store as amount_etb (numeric only, no commas, no symbol). "about X" or "around X" → use X.
 - Livestock/hive/seedling matching: match names loosely (e.g. "the ox", "our ox" → find an ox-like tag in context). If you cannot match, omit the ID — the user will pick it in the review form.
-- Relative weight changes ("gained X kg", "increased by X kg", "grew X kg", "put on X kg"): leave weight_kg empty and capture the gain in notes, e.g. "Gained 15 kg since last weigh-in". The user will fill in the actual current weight.
+- Relative weight changes ("gained X kg", "increased by X kg", "grew X kg", "put on X kg"): check the matched animal's current_weight in the farm context. If known, set weight_kg = current_weight + gain and add "Gained X kg since last weigh-in" to notes. If current_weight is unknown, leave weight_kg empty and put the gain in notes so the user can fill it in.
 - Always split multiple distinct actions into separate array entries (e.g. a sale AND a weight check → two entries). Maximum 4 entries.
 - Prefer a partial record with lower confidence over returning journal. Only use "journal" for an action when you truly cannot identify any structure (confidence < 0.3).
 
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   const { text, farmContext, today } = (await req.json()) as {
     text: string;
     farmContext: {
-      livestock: { id: string; tag: string }[];
+      livestock: { id: string; tag: string; current_weight?: number | null }[];
       hives: { id: string; name: string }[];
       seedlings: { id: string; variety: string }[];
     };

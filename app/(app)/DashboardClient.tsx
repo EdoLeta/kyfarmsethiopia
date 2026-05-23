@@ -91,7 +91,7 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
         href: "/livestock",
         urgent: true,
         action: "Log sale",
-        actionHref: "/sales?open=new",
+        actionHref: `/sales?open=new&animal=${encodeURIComponent(a.tag)}`,
       });
     } else if (a.current_weight >= a.target_weight * weightThreshold) {
       const remaining = Math.round(a.target_weight - a.current_weight);

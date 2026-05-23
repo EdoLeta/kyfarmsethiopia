@@ -22,7 +22,7 @@ type ExpCat = typeof EXPENSE_CATEGORIES[number];
 const emptySale = () => ({ date: today(), product: "", qty: "", amount_etb: "", customer: "", category: "Plants", notes: "" });
 const emptyExp = () => ({ date: today(), category: "Feed", item_description: "", amount_etb: "", notes: "" });
 
-export function SalesClient({ farmId, sales: initial, expenses: initialExp, livestock, seedlings, hives, autoOpen }: { farmId: string; sales: Sale[]; expenses: Expense[]; livestock: LivestockAnimal[]; seedlings: SeedlingItem[]; hives: HiveItem[]; autoOpen?: string }) {
+export function SalesClient({ farmId, sales: initial, expenses: initialExp, livestock, seedlings, hives, autoOpen, autoAnimal }: { farmId: string; sales: Sale[]; expenses: Expense[]; livestock: LivestockAnimal[]; seedlings: SeedlingItem[]; hives: HiveItem[]; autoOpen?: string; autoAnimal?: string }) {
   const [sales, setSales] = useState(initial);
   const [expenses, setExpenses] = useState(initialExp);
   const [tab, setTab] = useState<"sales" | "expenses">("sales");
@@ -36,7 +36,18 @@ export function SalesClient({ farmId, sales: initial, expenses: initialExp, live
   const { formatAmount, currency } = useCurrency();
   const { t } = useLanguage();
 
-  useEffect(() => { if (autoOpen === "new") openNewSale(); }, []);
+  useEffect(() => {
+    if (autoOpen === "new") {
+      if (autoAnimal) {
+        // Pre-fill as a Livestock sale for the specific animal
+        setSaleForm({ ...emptySale(), category: "Livestock", product: autoAnimal });
+        setErrors({});
+        setEditing("new-sale");
+      } else {
+        openNewSale();
+      }
+    }
+  }, []);
 
   const sf = (k: string, v: string) => setSaleForm((p) => ({ ...p, [k]: v }));
   const ef = (k: string, v: string) => setExpForm((p) => ({ ...p, [k]: v }));

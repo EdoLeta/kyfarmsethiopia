@@ -21,11 +21,12 @@ Valid seedling statuses: Seedling | Rooting | Ready to sell | Sold
 
 Rules:
 - Use today's date if none specified (YYYY-MM-DD format).
-- Omit fields you cannot determine — do not guess or invent values.
-- "ብር" or "birr" or "ETB" = amount_etb (numeric only, no commas).
-- Match livestock/hive/seedling names loosely to the provided farm context.
-- Use "journal" only if confidence is below 0.4 for all other intents.
-- If the input mentions multiple distinct actions (e.g. a weight log AND a sale), return one object per action. Maximum 4 objects.
+- Omit fields you cannot determine — do not guess or invent values. Never hallucinate values for fields not mentioned.
+- Currency: "ብር", "birr", "ETB", or "euro" in this Ethiopian-farm context all mean Ethiopian Birr → store as amount_etb (numeric only, no commas, no symbol). "about X" or "around X" → use X.
+- Livestock/hive/seedling matching: match names loosely (e.g. "the ox", "our ox" → find an ox-like tag in context). If you cannot match, omit the ID — the user will pick it in the review form.
+- Relative weight changes ("gained X kg", "increased by X kg", "grew X kg", "put on X kg"): leave weight_kg empty and capture the gain in notes, e.g. "Gained 15 kg since last weigh-in". The user will fill in the actual current weight.
+- Always split multiple distinct actions into separate array entries (e.g. a sale AND a weight check → two entries). Maximum 4 entries.
+- Prefer a partial record with lower confidence over returning journal. Only use "journal" for an action when you truly cannot identify any structure (confidence < 0.3).
 
 Response format — always return a JSON ARRAY, even for a single record:
 [
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
     },
     body: JSON.stringify({
       model: "claude-haiku-4-5-20251001",
-      max_tokens: 512,
+      max_tokens: 768,
       system: SYSTEM,
       messages: [{ role: "user", content: userMessage }],
     }),

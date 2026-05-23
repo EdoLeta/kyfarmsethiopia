@@ -270,7 +270,13 @@ export function LogClient({
     // Drop journal entries — keep only actionable records
     const valid = all.filter((d) => d.intent && d.intent !== "journal");
     if (valid.length === 0) {
-      setError(t.log.unknownIntent);
+      // Surface what the AI understood (if anything) to help the user rephrase
+      const hint = all[0]?.understood;
+      setError(
+        hint
+          ? `Couldn't draft a record: "${hint}". Try adding amounts, animal names, or record type.`
+          : t.log.unknownIntent
+      );
       setStep("idle");
       return;
     }

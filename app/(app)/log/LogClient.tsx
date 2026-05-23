@@ -380,7 +380,14 @@ export function LogClient({
         await saveOne(drafts[i].intent, forms[i]);
       }
       router.refresh();
-      setStep("done");
+      if (drafts.length === 1) {
+        // Single record: go straight to the relevant page — no extra tap needed
+        router.push(INTENT_HREF[drafts[0].intent]);
+      } else {
+        // Multiple records of different types: show done screen since we can't
+        // navigate to several pages at once
+        setStep("done");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed. Please try again.");
       setStep("reviewing");

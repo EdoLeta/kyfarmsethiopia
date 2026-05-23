@@ -34,7 +34,8 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
 
   const totalHoney = harvests.reduce((s, h) => s + Number(h.kg || 0), 0);
   const weightThreshold = 1 - automation.livestockWeightBuffer / 100;
-  const animalsAtTarget = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight * weightThreshold).length;
+  const animalsReadyToSell = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight);
+  const animalsNearTarget  = livestock.filter((a) => a.current_weight && a.target_weight && a.current_weight >= a.target_weight * weightThreshold && a.current_weight < a.target_weight);
 
   const last30 = sales.filter((s) => daysBetween(s.date, today()) <= 30);
   const last30Sales = last30.reduce((s, x) => s + Number(x.amount_etb || 0), 0);
@@ -46,11 +47,11 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   const tiles = [
     { label: t.nav.plants,  value: totalSeedlings,  sub: `${readySoon} ${t.dashboard.readyThisWeek}`,  action: t.dashboard.viewPlants,  icon: Sprout,    href: "/seedlings", tint: "#5F8D34" },
     { label: t.nav.hives,   value: hives.length,    sub: `${totalHoney.toFixed(1)} ${t.dashboard.kgHarvested}`, action: t.dashboard.viewHives, icon: Hexagon, href: "/hives",     tint: "#C99613" },
-    { label: t.nav.animals, value: livestock.length, sub: `${animalsAtTarget} ${t.dashboard.nearTarget}`, action: t.dashboard.viewAnimals, icon: Beef,   href: "/livestock", tint: "#A94E2D" },
+    { label: t.nav.animals, value: livestock.length, sub: animalsReadyToSell.length > 0 ? `${animalsReadyToSell.length} ready to sell` : `${animalsNearTarget.length} ${t.dashboard.nearTarget}`, action: t.dashboard.viewAnimals, icon: Beef,   href: "/livestock", tint: "#A94E2D" },
     { label: t.nav.money,   value: `${last30Net >= 0 ? "+" : "−"}${formatAmount(Math.abs(last30Net))}`, sub: `↑ ${formatAmount(last30Sales)} · ↓ ${formatAmount(last30ExpTotal)}`, action: t.dashboard.viewMoney, icon: DollarSign, href: "/sales", tint: "#2F3A28", netPositive: last30Net >= 0 },
   ];
 
-  const attention: { icon: React.ElementType; text: string; href: string }[] = [];
+  const attention: { icon: React.ElementType; text: string; href: string; urgent?: boolean; action?: string; actionHref?: string }[] = [];
 
   seedlings.forEach((s) => {
     // Ready-soon alert
@@ -81,8 +82,20 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   });
 
   livestock.forEach((a) => {
-    if (a.current_weight && a.target_weight && a.current_weight >= a.target_weight * weightThreshold) {
-      attention.push({ icon: Beef, text: `${a.tag} near target weight`, href: "/livestock" });
+    if (!a.current_weight || !a.target_weight) return;
+    if (a.current_weight >= a.target_weight) {
+      const over = a.current_weight - a.target_weight;
+      attention.push({
+        icon: Beef,
+        text: `${a.tag} reached target weight${over > 0 ? ` (+${over} kg over)` : ""} — ready to sell`,
+        href: "/livestock",
+        urgent: true,
+        action: "Log sale",
+        actionHref: "/sales?open=new",
+      });
+    } else if (a.current_weight >= a.target_weight * weightThreshold) {
+      const remaining = Math.round(a.target_weight - a.current_weight);
+      attention.push({ icon: Beef, text: `${a.tag} near target weight (${remaining} kg to go)`, href: "/livestock" });
     }
   });
 
@@ -166,15 +179,27 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
             <Sun size={18} className="text-[#C99613]" /> {t.dashboard.needsAttention}
           </h2>
           <div className="space-y-2">
-            {attention.slice(0, 5).map((a, i) => (
-              <Link key={i} href={a.href}>
-                <Card className="!py-3 flex items-center gap-3">
-                  <a.icon size={18} className="text-[#5F8D34] flex-shrink-0" />
-                  <span className="text-sm text-[#10210F] flex-1">{a.text}</span>
-                  <ChevronRight size={18} className="text-[#2F3A28]/40" />
-                </Card>
-              </Link>
-            ))}
+            {attention.slice(0, 5).map((a, i) =>
+              a.urgent ? (
+                <div key={i} className="rounded-2xl border border-[#c9952b]/30 bg-[#c9952b]/8 px-4 py-3 flex items-center gap-3">
+                  <a.icon size={18} className="text-[#c9952b] flex-shrink-0" />
+                  <Link href={a.href} className="text-sm text-[#10210F] flex-1 leading-snug">{a.text}</Link>
+                  {a.action && a.actionHref && (
+                    <Link href={a.actionHref} className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-[#c9952b] text-white hover:bg-[#b8841f] transition-colors">
+                      {a.action}
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <Link key={i} href={a.href}>
+                  <Card className="!py-3 flex items-center gap-3">
+                    <a.icon size={18} className="text-[#5F8D34] flex-shrink-0" />
+                    <span className="text-sm text-[#10210F] flex-1">{a.text}</span>
+                    <ChevronRight size={18} className="text-[#2F3A28]/40" />
+                  </Card>
+                </Link>
+              )
+            )}
           </div>
         </div>
       )}

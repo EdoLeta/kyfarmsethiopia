@@ -187,8 +187,16 @@ export function LogClient({
     const res = await fetch("/api/ai-transcribe", { method: "POST", body: fd });
 
     if (!res.ok) {
-      const body = await res.json().catch(() => ({})) as { error?: string };
-      setError(body.error === "not_configured" ? t.log.voiceNotConfigured : "Transcription failed. Try typing instead.");
+      const body = await res.json().catch(() => ({})) as { error?: string; detail?: string };
+      if (body.error === "not_configured") {
+        setError(t.log.voiceNotConfigured);
+      } else if (body.error === "empty_audio") {
+        setError("Recording was empty — tap the mic button and speak before stopping.");
+      } else {
+        // Show the actual Whisper error in parentheses to help with debugging
+        const hint = body.detail ? ` (${body.detail.slice(0, 120)})` : "";
+        setError(`Transcription failed. Try typing instead.${hint}`);
+      }
       setStep("idle");
       return;
     }

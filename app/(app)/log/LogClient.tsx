@@ -559,9 +559,6 @@ export function LogClient({
         </Btn>
       </div>
 
-      <p className="text-[11px] text-[#2F3A28]/40 text-center">
-        {t.log.cmdEnterHint}
-      </p>
     </div>
   );
 }

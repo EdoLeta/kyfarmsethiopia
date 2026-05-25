@@ -30,8 +30,9 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = request.nextUrl.pathname.startsWith("/login") ||
     request.nextUrl.pathname.startsWith("/auth/");
   const isAdminRoute = request.nextUrl.pathname.startsWith("/api/admin");
+  const isStorePage = request.nextUrl.pathname.startsWith("/store");
 
-  if (!user && !isAuthPage && !isAdminRoute) {
+  if (!user && !isAuthPage && !isAdminRoute && !isStorePage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

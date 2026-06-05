@@ -123,9 +123,9 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
   const dateStr = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#2F3A28]/60 mb-1">{dateStr}</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-[#2F3A28]/50 mb-1">{dateStr}</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#10210F] leading-tight">
           Today at <em className="text-[#5F8D34]">KY Farms</em>
         </h1>
@@ -134,15 +134,16 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((tile, i) => (
           <Link key={tile.label} href={tile.href} className="ky-slide-up active:scale-95 transition-transform duration-100 block" style={{ animationDelay: `${i * 0.07}s` }}>
-            <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#F7F5ED]">
-              <div className="absolute top-3 right-3 opacity-15" style={{ color: tile.tint }}>
-                <tile.icon size={44} strokeWidth={1.5} />
+            <Card className="relative overflow-hidden h-full flex flex-col active:bg-[#F7F5ED]" style={{ background: `linear-gradient(145deg, ${tile.tint}0d 0%, #FFFDF8 60%)` }}>
+              <div className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: tile.tint, opacity: 0.55 }} />
+              <div className="absolute top-3 right-3" style={{ color: tile.tint, opacity: 0.18 }}>
+                <tile.icon size={48} strokeWidth={1.5} />
               </div>
-              <p className="text-xs uppercase tracking-wider text-[#2F3A28]/50">{tile.label}</p>
-              <p className={`font-serif text-3xl mt-1 truncate ${"netPositive" in tile ? (tile.netPositive ? "text-[#5F8D34]" : "text-[#2F3A28]") : "text-[#10210F]"}`}>{displayValues[i]}</p>
+              <p className="text-xs uppercase tracking-wider font-semibold text-[#2F3A28]/50">{tile.label}</p>
+              <p className={`font-serif text-3xl mt-1.5 truncate ${"netPositive" in tile ? (tile.netPositive ? "text-[#5F8D34]" : "text-[#A94E2D]") : "text-[#10210F]"}`}>{displayValues[i]}</p>
               <p className="text-xs text-[#2F3A28]/60 mt-1 truncate">{tile.sub}</p>
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#2F3A28]/8">
-                <span className="text-xs font-medium text-[#2F3A28]/50">{tile.action}</span>
+                <span className="text-xs font-semibold" style={{ color: tile.tint, opacity: 0.75 }}>{tile.action}</span>
                 <ChevronRight size={14} className="text-[#2F3A28]/40" />
               </div>
             </Card>
@@ -162,11 +163,11 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
             { icon: DollarSign, label: t.dashboard.addSaleOrExpense, href: "/sales?open=new",      tint: "#2F3A28" },
           ].map((a, i) => (
             <Link key={a.label} href={a.href} className="ky-slide-up active:scale-95 transition-transform duration-100 block" style={{ animationDelay: `${0.28 + i * 0.07}s` }}>
-              <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center gap-3 hover:border-[#2F3A28]/30 transition-colors h-full">
-                <div className="w-9 h-9 rounded-full bg-[#E8E3D5] flex items-center justify-center flex-shrink-0" style={{ color: a.tint }}>
-                  <a.icon size={18} />
+              <div className="bg-[#FFFDF8] rounded-2xl p-4 border border-[#2F3A28]/10 flex items-center gap-3 hover:border-[#2F3A28]/25 hover:shadow-sm transition-all h-full">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${a.tint}1a`, color: a.tint }}>
+                  <a.icon size={19} />
                 </div>
-                <span className="text-sm font-medium text-[#10210F] leading-tight">{a.label}</span>
+                <span className="text-sm font-semibold text-[#10210F] leading-tight">{a.label}</span>
               </div>
             </Link>
           ))}
@@ -177,13 +178,19 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
         <div>
           <h2 className="font-serif text-xl text-[#10210F] mb-3 flex items-center gap-2">
             <Sun size={18} className="text-[#C99613]" /> {t.dashboard.needsAttention}
+            {attention.length > 5 && (
+              <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-[#c9952b]/15 text-[#c9952b]">
+                {attention.length}
+              </span>
+            )}
           </h2>
           <div className="space-y-2">
-            {attention.slice(0, 5).map((a, i) =>
-              a.urgent ? (
+            {attention.slice(0, 5).map((a, i) => {
+              const accentColor = a.icon === Sprout ? "#5F8D34" : a.icon === Hexagon ? "#C99613" : "#A94E2D";
+              return a.urgent ? (
                 <div key={i} className="rounded-2xl border border-[#c9952b]/30 bg-[#c9952b]/8 px-4 py-3 flex items-center gap-3">
                   <a.icon size={18} className="text-[#c9952b] flex-shrink-0" />
-                  <Link href={a.href} className="text-sm text-[#10210F] flex-1 leading-snug">{a.text}</Link>
+                  <Link href={a.href} className="text-sm font-medium text-[#10210F] flex-1 leading-snug">{a.text}</Link>
                   {a.action && a.actionHref && (
                     <Link href={a.actionHref} className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-[#c9952b] text-white hover:bg-[#b8841f] transition-colors">
                       {a.action}
@@ -192,14 +199,17 @@ export function DashboardClient({ seedlings, hives, harvests, livestock, sales, 
                 </div>
               ) : (
                 <Link key={i} href={a.href}>
-                  <Card className="!py-3 flex items-center gap-3">
-                    <a.icon size={18} className="text-[#5F8D34] flex-shrink-0" />
+                  <div
+                    className="bg-[#FFFDF8] rounded-2xl border border-[#2F3A28]/10 px-4 py-3.5 flex items-center gap-3 hover:border-[#2F3A28]/25 transition-colors"
+                    style={{ borderLeftColor: accentColor, borderLeftWidth: "3px" }}
+                  >
+                    <a.icon size={18} style={{ color: accentColor }} className="flex-shrink-0" />
                     <span className="text-sm text-[#10210F] flex-1">{a.text}</span>
-                    <ChevronRight size={18} className="text-[#2F3A28]/40" />
-                  </Card>
+                    <ChevronRight size={14} className="text-[#2F3A28]/40" />
+                  </div>
                 </Link>
-              )
-            )}
+              );
+            })}
           </div>
         </div>
       )}
